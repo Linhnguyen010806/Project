@@ -34,21 +34,35 @@
                     <input type="text" id="hoTen"
                            placeholder="Nhập họ và tên" required>
 
-                    <label for="dienThoai">Số điện thoại *</label>
-                    <input type="tel" id="dienThoai"
-                           placeholder="Nhập số điện thoại" required>
-
+                    <label for="soDienThoai">Số điện thoại</label>
+                     <input 
+                            type="tel"
+                            id="soDienThoai"
+                            name="soDienThoai"
+                            placeholder="Nhập số điện thoại (10 số)"
+                            maxlength="10"
+                            minlength="10"
+                            pattern="[0-9]{10}"
+                            inputmode="numeric"
+                            required>   
+    
                     <label for="email">Email</label>
                     <input type="email" id="email"
                            placeholder="Nhập email">
 
-                    <label for="diaChi">Địa chỉ nhận hàng *</label>
+                    <label for="diaChi">Địa chỉ cụ thể *</label>
                     <input type="text" id="diaChi"
-                           placeholder="Số nhà, tên đường..." required>
+                        placeholder="Số nhà, tên đường..." required>
 
                     <label for="tinhThanh">Tỉnh / Thành phố *</label>
-                    <input type="text" id="tinhThanh"
-                           placeholder="Nhập tỉnh hoặc thành phố" required>
+                    <select id="tinhThanh" required>
+                        <option value="">-- Chọn Tỉnh / Thành phố --</option>
+                    </select>
+
+                    <label for="xaPhuong">Xã / Phường *</label>
+                    <select id="xaPhuong" required disabled>
+                        <option value="">-- Chọn Xã / Phường --</option>
+                    </select>
 
                     <label for="ghiChu">Ghi chú đơn hàng</label>
                     <textarea id="ghiChu"
@@ -93,6 +107,24 @@
                 <div class="order-line">
                     <span>Phí vận chuyển</span>
                     <strong id="phiShip">30.000đ</strong>
+                </div>
+                <!-- MÃ GIẢM GIÁ -->
+                <div class="voucher-box">
+                    <h3><i class="fa-solid fa-ticket"></i> Mã giảm giá</h3>
+
+                    <div class="voucher-input">
+                        <input type="text" id="maGiamGia"
+                            placeholder="Nhập mã giảm giá...">
+                        <button type="button" id="btnApDungMa">Áp dụng</button>
+                    </div>
+
+                    <p id="thongBaoMa" class="voucher-message"></p>
+                </div>
+
+                <!-- TIỀN ĐƯỢC GIẢM -->
+                <div class="order-line">
+                    <span>Giảm giá</span>
+                    <strong id="tienGiam">0đ</strong>
                 </div>
 
                 <div class="order-total">

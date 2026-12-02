@@ -313,3 +313,198 @@ document.addEventListener("DOMContentLoaded", function () {
     hienThiDonHang();
 
 });
+const sdt = document.getElementById("soDienThoai");
+
+// Chỉ cho phép nhập số
+sdt.addEventListener("input", function () {
+    this.value = this.value.replace(/[^0-9]/g, "").slice(0, 10);
+    this.setCustomValidity("");
+});
+
+// Hiển thị thông báo tiếng Việt
+sdt.addEventListener("invalid", function () {
+    if (this.value.length !== 10) {
+        this.setCustomValidity("Số điện thoại phải đủ 10 chữ số!");
+    }
+});
+const tinhThanh = document.getElementById("tinhThanh");
+const xaPhuong = document.getElementById("xaPhuong");
+
+// Lấy danh sách tỉnh/thành phố
+fetch("https://provinces.open-api.vn/api/v2/p/")
+    .then(response => response.json())
+    .then(data => {
+        data.forEach(tinh => {
+            const option = document.createElement("option");
+            option.value = tinh.code;
+            option.textContent = tinh.name;
+            tinhThanh.appendChild(option);
+        });
+    })
+    .catch(error => {
+        console.log("Lỗi tải tỉnh thành:", error);
+    });
+
+// Khi chọn tỉnh/thành phố
+tinhThanh.addEventListener("change", function () {
+    const maTinh = this.value;
+
+    xaPhuong.innerHTML = '<option value="">-- Chọn Xã / Phường --</option>';
+    xaPhuong.disabled = true;
+
+    if (maTinh) {
+        fetch(`https://provinces.open-api.vn/api/v2/w/?province=${maTinh}`)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(xa => {
+                    const option = document.createElement("option");
+                    option.value = xa.code;
+                    option.textContent = xa.name;
+                    xaPhuong.appendChild(option);
+                });
+
+                xaPhuong.disabled = false;
+            })
+            .catch(error => {
+                console.log("Lỗi tải xã phường:", error);
+            });
+    }
+});
+
+const maGiamGia = document.getElementById("maGiamGia");
+const btnApDung = document.getElementById("btnApDungMa");
+const thongBao = document.getElementById("thongBaoMa");
+const tienGiam = document.getElementById("tienGiam");
+
+const PHI_VAN_CHUYEN = 30000;
+
+let daApDungFreeship = false;
+let maGiamGiaKhac = "";
+let soTienGiam = 0;
+
+// Lấy tiền tạm tính
+function layTamTinh() {
+    return Number(
+        document.getElementById("tamTinh")
+            .textContent.replace(/[^\d]/g, "")
+    );
+}
+
+// Kiểm tra đơn đầu tiên
+function laDonHangDauTien() {
+    return localStorage.getItem("daDatHang") !== "true";
+}
+
+// Áp dụng mã
+btnApDung.addEventListener("click", function () {
+    const ma = maGiamGia.value.trim().toUpperCase();
+    const tamTinh = layTamTinh();
+
+    if (!ma) {
+        hienThongBao("Vui lòng nhập mã giảm giá!", false);
+        return;
+    }
+
+    // Mã miễn phí vận chuyển
+    if (ma === "HANAMIFS") {
+        if (daApDungFreeship) {
+            hienThongBao("Bạn đã áp dụng mã FREESHIP!", false);
+            return;
+        }
+
+        if (tamTinh < 200000) {
+            hienThongBao("Đơn hàng phải từ 200.000đ để dùng mã này!", false);
+            return;
+        }
+
+        daApDungFreeship = true;
+        hienThongBao("Áp dụng FREESHIP thành công!", true);
+    }
+
+    // Mã giảm giá khác
+    else if (ma === "HANAMI20K" || ma === "HANAMI50") {
+
+        if (maGiamGiaKhac !== "") {
+            hienThongBao(
+                "Bạn chỉ được sử dụng một mã giảm giá sản phẩm!",
+                false
+            );
+            return;
+        }
+
+        if (ma === "HANAMI20K") {
+            if (tamTinh < 150000) {
+                hienThongBao("Đơn hàng phải từ 150.000đ!", false);
+                return;
+            }
+
+            maGiamGiaKhac = ma;
+            hienThongBao("Giảm thành công 20.000đ!", true);
+        }
+
+        else if (ma === "HANAMI50") {
+            if (!laDonHangDauTien()) {
+                hienThongBao("HANAMI50 chỉ dành cho đơn hàng đầu tiên!", false);
+                return;
+            }
+
+            if (tamTinh <= 0) {
+                hienThongBao("Đơn hàng không hợp lệ!", false);
+                return;
+            }
+
+            maGiamGiaKhac = ma;
+            hienThongBao("Giảm thành công 50%!", true);
+        }
+    }
+
+    else {
+        hienThongBao("Mã giảm giá không tồn tại!", false);
+        return;
+    }
+
+    capNhatThanhToan();
+});
+
+// Hiển thị thông báo
+function hienThongBao(noiDung, thanhCong) {
+    thongBao.textContent = noiDung;
+    thongBao.className = thanhCong
+        ? "voucher-message success"
+        : "voucher-message error";
+}
+
+// Cập nhật tiền
+function capNhatThanhToan() {
+    const tamTinh = layTamTinh();
+
+    // Tính tiền giảm
+    soTienGiam = 0;
+
+    if (maGiamGiaKhac === "HANAMI20K") {
+        soTienGiam = 20000;
+    }
+
+    else if (maGiamGiaKhac === "HANAMI50") {
+        soTienGiam = Math.round(tamTinh * 0.5);
+    }
+
+    // Tính phí ship
+    const phiShip = daApDungFreeship ? 0 : PHI_VAN_CHUYEN;
+
+    // Hiển thị tiền
+    tienGiam.textContent =
+        soTienGiam.toLocaleString("vi-VN") + "đ";
+
+    document.getElementById("phiShip").textContent =
+        phiShip.toLocaleString("vi-VN") + "đ";
+
+    // Tổng thanh toán
+    const tongTien = Math.max(
+        0,
+        tamTinh + phiShip - soTienGiam
+    );
+
+    document.getElementById("tongThanhToan").textContent =
+        tongTien.toLocaleString("vi-VN") + "đ";
+}

@@ -239,3 +239,95 @@
     padding: 0;
     text-decoration: underline;
 }
+#tinhThanh,
+#xaPhuong {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d8cbb9;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background-color: #fff;
+    color: #50362b;
+    margin-bottom: 15px;
+    cursor: pointer;
+}
+
+#tinhThanh:focus,
+#xaPhuong:focus {
+    outline: none;
+    border-color: #8B4A00;
+}
+
+#xaPhuong:disabled {
+    background-color: #f3eee8;
+    cursor: not-allowed;
+}
+/* MÃ GIẢM GIÁ */
+.voucher-box {
+    margin: 18px 0;
+    padding: 15px;
+    background: #f8f3ea;
+    border: 1px dashed #b88954;
+    border-radius: 10px;
+}
+
+.voucher-box h3 {
+    color: #50362b;
+    font-size: 16px;
+    margin: 0 0 12px;
+}
+
+.voucher-box h3 i {
+    color: #b88954;
+    margin-right: 6px;
+}
+
+.voucher-input {
+    display: flex;
+    gap: 8px;
+}
+
+.voucher-input input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid #d8cbb9;
+    border-radius: 6px;
+    outline: none;
+}
+
+.voucher-input input:focus {
+    border-color: #8B4A00;
+}
+
+.voucher-input button {
+    padding: 0 16px;
+    background: #8B4A00;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.voucher-input button:hover {
+    background: #50362b;
+}
+
+.voucher-message {
+    font-size: 13px;
+    margin: 10px 0 0;
+}
+
+.voucher-message.success {
+    color: #278344;
+}
+
+.voucher-message.error {
+    color: #c0392b;
+}
+
+#tienGiam {
+    color: #c0392b;
+}
