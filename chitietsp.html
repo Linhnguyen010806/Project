@@ -118,40 +118,61 @@
 
 </main>
 
-<!-- KHỐI GỢI Ý SẢN PHẨM  -->
+<!-- KHỐI GỢI Ý SẢN PHẨM -->
 <div style="max-width: 1200px; margin: 40px auto; padding: 0 20px; clear: both;">
-    <h3 style="color: #8B4513; font-size: 20px; margin-bottom: 20px; font-weight: bold; border-left: 4px solid #8B4513; padding-left: 10px;">Có thể bạn sẽ thích</h3>
+    <h3 style="color: #8B4513; font-size: 20px; margin-bottom: 20px; font-weight: bold; border-left: 4px solid #8B4513; padding-left: 10px;">
+        Có thể bạn sẽ thích
+    </h3>
     
-    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
-        <!-- 1. Tuổi thơ dữ dội -->
-        <div style="flex: 1; min-width: 200px; background: #fafafa; border: 1px solid #eee; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
-            <a href="chitietsp.html?id=ttdd" style="text-decoration: none; color: inherit; display: block; cursor: pointer;">
-                <img src="images/ttdd.webp" alt="Tuổi thơ dữ dội" style="width: 100%; height: 220px; object-fit: contain; border-radius: 6px; margin-bottom: 12px; background: #fff;">
-                <h4 style="font-size: 15px; color: #333; margin-bottom: 6px; font-weight: bold;">Tuổi thơ dữ dội</h4>
-            </a>
-            <p style="color: #8B4513; font-weight: bold; font-size: 14px; margin-top: 10px;">59.000đ</p>
-        </div>
-
-        <!-- 2. Dám bị ghét -->
-        <div style="flex: 1; min-width: 200px; background: #fafafa; border: 1px solid #eee; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
-            <a href="chitietsp.html?id=dbg" style="text-decoration: none; color: inherit; display: block; cursor: pointer;">
-                <img src="images/dbg.webp" alt="Dám bị ghét" style="width: 100%; height: 220px; object-fit: contain; border-radius: 6px; margin-bottom: 12px; background: #fff;">
-                <h4 style="font-size: 15px; color: #333; margin-bottom: 6px; font-weight: bold;">Dám bị ghét</h4>
-            </a>
-            <p style="color: #8B4513; font-weight: bold; font-size: 14px; margin-top: 10px;">129.000đ</p>
-        </div>
-
-        <!-- 3. Cây cam ngọt của tôi -->
-        <div style="flex: 1; min-width: 200px; background: #fafafa; border: 1px solid #eee; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
-            <a href="chitietsp.html?id=cam" style="text-decoration: none; color: inherit; display: block; cursor: pointer;">
-                <img src="images/ccnct1.webp" alt="Cây Cam Ngọt Của Tôi" style="width: 100%; height: 220px; object-fit: contain; border-radius: 6px; margin-bottom: 12px; background: #fff;">
-                <h4 style="font-size: 15px; color: #333; margin-bottom: 6px; font-weight: bold;">Cây Cam Ngọt Của Tôi</h4>
-            </a>
-            <p style="color: #8B4513; font-weight: bold; font-size: 14px; margin-top: 10px;">120.000đ</p>
-        </div>
-    </div>
+    <!-- JS sẽ tự động đổ 3 quyển sách khác vào đây -->
+    <div id="goi-y-list" style="display: flex; gap: 20px; flex-wrap: wrap;"></div>
 </div>
+        <script>
+    // 1. Danh sách toàn bộ sách của Hanami Bookstore 
+    const danhSachSach = [
+        { id: "ttdd", ten: "Tuổi thơ dữ dội", gia: "59.000đ", anh: "images/ttdd.webp" },
+        { id: "dbg", ten: "Dám bị ghét", gia: "129.000đ", anh: "images/dbg.webp" },
+        { id: "cam", ten: "Cây Cam Ngọt Của Tôi", gia: "120.000đ", anh: "images/ccnct1.webp" },
+        { id: "dm", ten: "Dế mèn phiêu lưu kí", gia: "49.000đ", anh: "images/dm.webp" },
+        { id: "dnt", ten: "Đắc Nhân Tâm", gia: "86.000đ", anh: "images/dnt.webp" },
+        { id: "ngk", ten: "Nhà Giả Kim", gia: "109.000đ", anh: "images/ngk.webp" },
+        { id: "ngcntb", ten: "Người giàu có nhất thành Babylon", gia: "99.000đ", anh: "images/ngcntb.webp" },
+        { id: "ttdvd", ten: "Từ tốt đến vĩ đại", gia: "129.000đ", anh: "images/ttdvd.webp" },
+        { id: "tdn", ten: "Tư duy ngược", gia: "139.000đ", anh: "images/tdn.jpg" },
+        { id: "ehln", ten: "Em học lễ nghĩa", gia: "99.000đ", anh: "images/ehln.webp" }
+    ];
 
+    function hienThiSachGoiY() {
+        const container = document.getElementById("goi-y-list");
+        if (!container) return;
+
+        // 2. Lấy id của sách đang xem trên URL (ví dụ: chitietsp.html?id=ttdd -> "ttdd")
+        const params = new URLSearchParams(window.location.search);
+        const currentId = params.get("id");
+
+        // 3. Lọc bỏ cuốn sách đang xem để không gợi ý trùng lại chính nó
+        let sachKhac = danhSachSach.filter(sach => sach.id !== currentId);
+
+        // 4. (Tùy chọn) Xáo trộn ngẫu nhiên để mỗi lần bấm sang sách mới lại gợi ý đa dạng hơn
+        sachKhac.sort(() => Math.random() - 0.5);
+
+        // 5. Lấy 3 cuốn đầu tiên sau khi lọc & render ra giao diện
+        const baCuonGoiY = sachKhac.slice(0, 3);
+
+        container.innerHTML = baCuonGoiY.map(sach => `
+            <div style="flex: 1; min-width: 200px; background: #fafafa; border: 1px solid #eee; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                <a href="chitietsp.html?id=${sach.id}" style="text-decoration: none; color: inherit; display: block; cursor: pointer;">
+                    <img src="${sach.anh}" alt="${sach.ten}" style="width: 100%; height: 220px; object-fit: contain; border-radius: 6px; margin-bottom: 12px; background: #fff;">
+                    <h4 style="font-size: 15px; color: #333; margin-bottom: 6px; font-weight: bold;">${sach.ten}</h4>
+                </a>
+                <p style="color: #8B4513; font-weight: bold; font-size: 14px; margin-top: 10px;">${sach.gia}</p>
+            </div>
+        `).join("");
+    }
+
+    // Chạy hàm khi tải trang xong
+    document.addEventListener("DOMContentLoaded", hienThiSachGoiY);
+</script>
 <!-- ===== FOOTER ===== -->
 <div id="footer_container"></div>
 <script src="script.js"></script>
