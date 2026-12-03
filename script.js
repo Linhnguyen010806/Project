@@ -272,27 +272,37 @@ function moveFlash(direction) {
 }
 
 
-// Đồng hồ đếm ngược
-let flashTime = 1 * 3600 + 30 * 60;
+document.addEventListener("DOMContentLoaded", function () {
 
-function updateFlashTimer() {
-    let h = Math.floor(flashTime / 3600);
-    let m = Math.floor((flashTime % 3600) / 60);
-    let s = flashTime % 60;
+    const deadline = new Date("2026-12-12T23:59:59+07:00").getTime();
 
-    document.getElementById("fs-hour").textContent =
-        String(h).padStart(2, "0");
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const distance = deadline - now;
 
-    document.getElementById("fs-minute").textContent =
-        String(m).padStart(2, "0");
+        const day = document.getElementById("fs-day");
+        const hour = document.getElementById("fs-hour");
+        const minute = document.getElementById("fs-minute");
+        const second = document.getElementById("fs-second");
 
-    document.getElementById("fs-second").textContent =
-        String(s).padStart(2, "0");
+        if (distance <= 0) {
+            day.textContent = "00";
+            hour.textContent = "00";
+            minute.textContent = "00";
+            second.textContent = "00";
+            return;
+        }
 
-    if (flashTime > 0) {
-        flashTime--;
+        day.textContent = String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(2, "0");
+        hour.textContent = String(Math.floor((distance / (1000 * 60 * 60)) % 24)).padStart(2, "0");
+        minute.textContent = String(Math.floor((distance / (1000 * 60)) % 60)).padStart(2, "0");
+        second.textContent = String(Math.floor((distance / 1000) % 60)).padStart(2, "0");
     }
-}
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+});
 // ================= POPUP KHUYẾN MÃI =================
 
 document.addEventListener("DOMContentLoaded", function () {

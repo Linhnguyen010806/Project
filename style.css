@@ -407,16 +407,21 @@ body{
     transition: 0.3s;
 }
 
+/* Link Danh mục sách */
+.category-btn a {
+    flex: 1;
+    color: white;
+    text-decoration: none;
+}
+
+.category-btn a:hover,
+.category-btn a:focus {
+    color: white;
+    text-decoration: none;
+}
+
 .category-btn:hover {
     background: #603400;
-}
-
-.category-btn .arrow {
-    transition: transform 0.3s;
-}
-
-.category-menu:hover .arrow {
-    transform: rotate(180deg);
 }
 
 /* DANH SÁCH DANH MỤC */
@@ -1050,58 +1055,72 @@ body{
 
 /* ================= FLASH SALE ================= */
 
-/* =========================
-   TIÊU ĐỀ FLASH SALE
-========================= */
+.flash-sale-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 50px;
+    padding: 0 18px;
+    box-sizing: border-box;
 
-.danh-sach-sach .tieu-de-muc {
+    background: linear-gradient(90deg, #e83e36, #ff7043);
+    border-radius: 6px;
+}
+
+.flash-sale-header h2 {
+    margin: 0;
+    color: white;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+/* Đồng hồ */
+.flash-sale-countdown {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    /*background: linear-gradient(90deg, #e53935, #ff7043);*/
-    /*color: white;*/   
-    padding: 12px 18px;
-    border-radius: 8px;
-    margin-bottom: 15px;
-}
-
-/* Chữ FLASH SALE */
-.danh-sach-sach .tieu-de-muc span {
-    font-size: 22px;
-    font-weight: bold;
+    gap: 5px;
     color: white;
+    font-size: 13px;
+    white-space: nowrap;
 }
 
-/* Đồng hồ đếm ngược */
-.danh-sach-sach .flash-countdown {
-    color: white;
-    font-size: 14px;
-}
-
-/* Các ô giờ phút giây */
-.danh-sach-sach .flash-countdown b {
+.flash-sale-countdown .time-block span {
+    display: inline-block;
     background: white;
-    color: #e53935;
-    padding: 5px 8px;
+    color: #c74738;
+    padding: 6px 8px;
     border-radius: 4px;
     font-weight: bold;
+    font-size: 14px;
+    min-width: 30px;
+    text-align: center;
 }
-.flash-more {
-    display: block;
+
+/* Ẩn chữ Ngày, Giờ, Phút, Giây */
+.flash-sale-countdown .time-block small {
+    display: none;
+}
+
+/* Nút xem tất cả */
+.flash-sale-view-all {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 14px auto;
     width: fit-content;
-    margin: 12px auto;
-    color: #8B4A00;
-    font-weight: bold;
+
+    color: #8b4a00;
     font-size: 15px;
+    font-weight: 700;
     text-decoration: none;
-    transition: 0.3s;
+    transition: 0.2s;
 }
 
-.flash-more:hover {
-    color: #50362B;
-    text-decoration: underline;
+.flash-sale-view-all:hover {
+    color: #50362b;
+    text-decoration: none;
 }
-
 
 /* POPUP GIỎ HÀNG */
 .popup-gio-hang {

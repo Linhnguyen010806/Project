@@ -130,7 +130,14 @@ document.querySelectorAll(".loc-the-loai").forEach(function(muc) {
     });
 
 });
+// LẤY THỂ LOẠI TỪ LINK HEADER
+const thamSoURL = new URLSearchParams(window.location.search);
+const theLoaiURL = thamSoURL.get("the-loai");
 
+if (theLoaiURL) {
+    theLoaiDangChon = theLoaiURL;
+    locVaSapXepSach();
+}
 
 // LỌC THEO MỨC GIÁ
 document.querySelectorAll('input[name="muc-gia"]').forEach(function(radio) {

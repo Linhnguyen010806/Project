@@ -508,3 +508,8 @@ function capNhatThanhToan() {
     document.getElementById("tongThanhToan").textContent =
         tongTien.toLocaleString("vi-VN") + "đ";
 }
+document.querySelector("form").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    alert("Đặt hàng thành công!");
+});
