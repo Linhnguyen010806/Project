@@ -43,7 +43,7 @@
                 price: 99000,
                 badge: "",
                 summary: "Sách học ngoại ngữ hỗ trợ làm quen tiếng Nhật cơ bản dễ hiểu."
-            }
+            },
             {
                 id: "dnt",
                 title: "Đắc nhân tâm",
