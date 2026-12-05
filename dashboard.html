@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Tổng quan - Hanami BookStore</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="app-body">
+
+  <!-- Thanh menu trái -->
+  <aside class="sidebar">
+    <div class="brand">HANAMI ADMIN</div>
+    <a href="dashboard.html" class="menu-link active">📊 Tổng quan hệ thống</a>
+    <a href="customers.html" class="menu-link">👥 Quản lý khách hàng</a>
+    <a href="index.html" class="menu-link">🏠 Trang bán sách</a>
+  </aside>
+
+  <!-- Khu vực nội dung chính -->
+  <div class="main-area">
+    <header class="topbar">
+      <strong>Tổng quan doanh thu & hệ thống</strong>
+      <div class="topbar-actions">
+        <span id="adminName" style="font-size: 13px; color: #64748b;"></span>
+        <button type="button" class="btn-sm" id="btnOpenPass">🔑 Đổi mật khẩu</button>
+        <button type="button" class="btn-sm btn-logout" onclick="logoutAdmin()">Đăng xuất</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- 4 thẻ thống kê -->
+      <section class="kpi-grid">
+        <div class="card">
+          <div class="kpi-title">Tổng doanh thu</div>
+          <div class="kpi-num" id="kpiRevenue">0đ</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">Tổng đơn hàng</div>
+          <div class="kpi-num" id="kpiOrders">0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">Tổng khách hàng</div>
+          <div class="kpi-num" id="kpiCustomers">0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">Tổng số sách</div>
+          <div class="kpi-num" id="kpiBooks">0</div>
+        </div>
+      </section>
+
+      <!-- Biểu đồ doanh thu -->
+      <section class="card">
+        <div class="card-head">
+          <h3>Biểu đồ doanh thu</h3>
+          <div class="filter-btns">
+            <button type="button" class="active" data-type="week">Tuần</button>
+            <button type="button" data-type="month">Tháng</button>
+            <button type="button" data-type="year">Năm</button>
+          </div>
+        </div>
+        <div style="height: 290px;">
+          <canvas id="revChart"></canvas>
+        </div>
+      </section>
+
+      <!-- 3 bảng thống kê bổ sung -->
+      <section class="tables-3">
+        <div class="card">
+          <div class="card-head"><h3>🏆 Top 5 sách bán chạy</h3></div>
+          <table>
+            <thead>
+              <tr><th>#</th><th>Tên sách</th><th>Đã bán</th></tr>
+            </thead>
+            <tbody id="tblTopBooks"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>🆕 Khách hàng mới</h3></div>
+          <table>
+            <thead>
+              <tr><th>Họ tên</th><th>Ngày đăng ký</th></tr>
+            </thead>
+            <tbody id="tblNewCus"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>⏳ Đơn hàng chờ xử lý</h3></div>
+          <table>
+            <thead>
+              <tr><th>Mã đơn</th><th>Khách hàng</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody id="tblPending"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Đổi mật khẩu -->
+  <div class="modal-bg" id="passModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3>Đổi mật khẩu Admin</h3>
+        <button type="button" class="close-x" id="btnClosePass">&times;</button>
+      </div>
+      <div id="passMsg" class="alert"></div>
+      <form id="passForm">
+        <div class="form-group">
+          <label>Mật khẩu hiện tại</label>
+          <input type="password" id="oldPass" required>
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu mới</label>
+          <input type="password" id="newPass" required>
+        </div>
+        <div class="form-group">
+          <label>Xác nhận mật khẩu mới</label>
+          <input type="password" id="confPass" required>
+        </div>
+        <button type="submit" class="btn-primary">Cập nhật mật khẩu</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="admin-auth.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

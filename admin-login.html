@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập Admin</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <h2>Đăng nhập Admin</h2>
+    <p class="login-sub">Chỉ tài khoản Admin mới được vào Dashboard</p>
+
+    <div id="errBox" class="alert alert-err"></div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="user">Tên đăng nhập</label>
+        <input type="text" id="user" placeholder="admin" required>
+      </div>
+      <div class="form-group">
+        <label for="pass">Mật khẩu</label>
+        <input type="password" id="pass" placeholder="123456" required>
+      </div>
+      <button type="submit" class="btn-primary">Đăng nhập</button>
+    </form>
+
+    <div class="hint-box">
+      <strong>Test nhanh:</strong><br>
+      Admin: <code>admin</code> / <code>123456</code> (Vào được)<br>
+      Khách: <code>user1</code> / <code>123456</code> (Bị chặn)
+    </div>
+  </div>
+
+  <script src="admin-auth.js"></script>
+  <script>
+    const current = JSON.parse(sessionStorage.getItem('bs_admin_session'));
+    if (current && current.role === 'admin') {
+      window.location.href = 'dashboard.html';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const u = document.getElementById('user').value.trim();
+      const p = document.getElementById('pass').value.trim();
+      const errBox = document.getElementById('errBox');
+
+      const users = JSON.parse(localStorage.getItem('bs_users')) || [];
+      const found = users.find(acc => acc.username === u && acc.password === p);
+
+      if (!found) {
+        errBox.textContent = 'Sai tên đăng nhập hoặc mật khẩu!';
+        errBox.style.display = 'block';
+        return;
+      }
+      if (found.role !== 'admin') {
+        errBox.textContent = 'Bạn không có quyền Admin để truy cập Dashboard!';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      sessionStorage.setItem('bs_admin_session', JSON.stringify(found));
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>
