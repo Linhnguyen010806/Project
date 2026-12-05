@@ -478,7 +478,7 @@
         }
 
         // 1. Hàng về đến đâu rồi / tiến độ giao hàng / trạng thái đơn hàng
-        if (/(ve den dau|hang ve chua|giao den dau|ship den dau|tinh trang don|trang thai don|theo doi don|van don|bao lau giao)/.test(qNorm)) {
+        if (/(den dau|ve den dau|toi dau|hang ve chua|don di chua|giao den dau|ship den dau|tinh trang don|trang thai don|theo doi don|van don|bao lau giao)/.test(qNorm)) {
             return `Trợ lý hiện chưa tra cứu trực tiếp trạng thái vận chuyển từng đơn hàng. Bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} kèm mã/thông tin đơn hàng để cửa hàng kiểm tra và phản hồi sớm nhất nhé.`;
         }
 
@@ -627,6 +627,22 @@
             }
         }
 
+
+        // Thời gian giao hàng dự kiến
+        if (/(may ngay|bao nhieu ngay|thoi gian giao|giao mat bao lau|bao lau thi nhan)/.test(qNorm)) {
+            return `Thời gian giao hàng phụ thuộc vào khu vực nhận và đơn vị vận chuyển. Nếu cần kiểm tra tiến độ cụ thể cho đơn của mình, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} nhé.`;
+        }
+
+        // Đặt sách theo yêu cầu / tìm sách không có trên web
+        if (/(dat sach theo yeu cau|nhap theo yeu cau|tim sach khong co|khong thay sach)/.test(qNorm)) {
+            return `Nếu bạn đang cần tìm hoặc đặt thêm đầu sách chưa có trên danh mục, bạn đọc vui lòng điền thông tin đầu sách rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} để cửa hàng hỗ trợ nhé.`;
+        }
+
+        // Hỏi về tài khoản / đăng nhập / quên mật khẩu / giỏ hàng lỗi
+        if (/(dang nhap|dang ky|tai khoan|mat khau|gio hang bi loi|khong them duoc)/.test(qNorm)) {
+            return `Nếu gặp vướng mắc về tài khoản hoặc thao tác đặt hàng trên website ${STORE_DATA.brandName}, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} để được hỗ trợ kịp thời nhé.`;
+        }
+        
         // 17. Tra cứu tên sách cụ thể
         const matchedBooks = searchBooks(question);
         if (matchedBooks.length > 0) {
