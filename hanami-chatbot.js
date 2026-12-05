@@ -748,8 +748,8 @@ Quy tắc:
             40% { transform: scale(1); opacity: 1; }
         }
 
-        #hanamiCbRoot {
-            position: fixed;
+       #hanamiCbRoot {
+            position: absolute;
             top: 80px;
             right: 20px;
             z-index: 99999;
