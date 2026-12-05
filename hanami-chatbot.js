@@ -27,6 +27,24 @@
             "Hỗ trợ bảo hành và đổi mới đối với các lỗi kỹ thuật bản in (mờ chữ, thiếu trang, mất trang, lặp trang, bung gáy) hoặc lỗi từ nhà sản xuất.",
         books: [
             {
+                id: "hsk1",
+                title: "Giáo trình Hán ngữ HSK 1",
+                author: "",
+                category: "Sách học ngoại ngữ",
+                price: 89000,
+                badge: "",
+                summary: "Giáo trình hỗ trợ làm quen từ vựng, ngữ pháp và luyện thi HSK cấp độ 1."
+            },
+            {
+                id: "tnhk",
+                title: "Tiếng Nhật sơ cấp cho người mới bắt đầu",
+                author: "",
+                category: "Sách học ngoại ngữ",
+                price: 99000,
+                badge: "",
+                summary: "Sách học ngoại ngữ hỗ trợ làm quen tiếng Nhật cơ bản dễ hiểu."
+            }
+            {
                 id: "dnt",
                 title: "Đắc nhân tâm",
                 author: "Dale Carnegie",
@@ -626,7 +644,16 @@
                 return `Dưới đây là các đầu sách có mức giá vừa tiền trên trang:\n\n${chosen.map(formatBookCard).join("\n\n")}`;
             }
         }
-
+// Tra cứu theo thể loại
+        for (const rule of CATEGORY_FILTERS) {
+            if (rule.regex.test(qNorm)) {
+                const listItems = allBooks.filter((b) => normalizeText(b.category) === rule.key);
+                if (listItems.length > 0) {
+                    return `Dưới đây là các đầu sách thuộc ${rule.label}:\n\n${listItems.map(formatBookCard).join("\n\n")}`;
+                }
+                return `Hiện ${STORE_DATA.brandName} chưa cập nhật đầu sách thuộc danh mục ${rule.label}. Bạn đọc có thể điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website nhé.`;
+            }
+        }
 
         // Thời gian giao hàng dự kiến
         if (/(may ngay|bao nhieu ngay|thoi gian giao|giao mat bao lau|bao lau thi nhan)/.test(qNorm)) {
