@@ -528,7 +528,30 @@
         if (/(khuyen mai|uu dai|giam gia|giam\s*\d+\s*%|giam\s+\d+|ma giam|voucher|sale|deal)/.test(qNorm)) {
             return promoReply();
         }
+// Tra cứu sách theo tác giả
+        if (/(tac gia|nha van|cua tac gia|cua nha van)/.test(qNorm)) {
+            const knownAuthors = Array.from(
+                new Set(
+                    allBooks
+                        .map((b) => fixSpelling(b.author || ""))
+                        .filter(Boolean)
+                )
+            );
 
+            const matchedAuthor = knownAuthors.find((author) => {
+                const aNorm = normalizeText(author);
+                return aNorm && (qNorm.includes(aNorm) || aNorm.split(/\s+/).filter((w) => w.length >= 2).every((w) => qNorm.includes(w)));
+            });
+
+            if (matchedAuthor) {
+                const authorBooks = allBooks.filter(
+                    (b) => normalizeText(b.author) === normalizeText(matchedAuthor)
+                );
+                return `Dưới đây là các đầu sách của tác giả ${matchedAuthor} trên trang:\n\n${authorBooks.map(formatBookCard).join("\n\n")}`;
+            }
+
+            return `Hiện ${STORE_DATA.brandName} chưa cập nhật đầu sách của tác giả này. Bạn đọc có thể điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website để cửa hàng hỗ trợ thêm nhé.`;
+        }
         // 10. Tra cứu theo thể loại
         for (const rule of CATEGORY_FILTERS) {
             if (rule.regex.test(qNorm)) {
