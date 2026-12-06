@@ -1194,11 +1194,7 @@ Quy tắc:
             <span class="hcb-btn-spark">✦</span>
             <span class="hcb-btn-label">AI</span>
         </button>
-            <span class="hcb-status-dot"></span>
-            <span class="hcb-star">✦</span>
-            <span>Hỏi AI</span>
-            <span class="hcb-tag">HANAMI</span>
-        </button>
+            
         <div id="hanamiCbPanel" role="dialog" aria-label="Trợ lý Hanami Bookstore">
             <div class="hcb-header">
                 <div class="hcb-header-left">
