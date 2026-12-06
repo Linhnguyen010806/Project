@@ -912,7 +912,7 @@ Quy tắc:
         #hanamiCbRoot {
             position: fixed;
             right: 24px;
-            bottom: 24px;
+            bottom: 92px;
             z-index: 99999;
             font-family: 'Be Vietnam Pro', sans-serif;
         }
@@ -976,7 +976,7 @@ Quy tắc:
             display: none;
             position: fixed;
             right: 24px;
-            bottom: 96px;
+            bottom: 164px;
             width: 364px;
             max-width: calc(100vw - 32px);
             height: 478px;
