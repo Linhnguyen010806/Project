@@ -318,10 +318,4 @@ if (tuKhoa) {
     });
 
 
-(function () {
-    if (!document.querySelector('script[src="hanami-chatbot.js"]')) {
-        const s = document.createElement("script");
-        s.src = "hanami-chatbot.js";
-        document.body.appendChild(s);
-    }
-})();
+
