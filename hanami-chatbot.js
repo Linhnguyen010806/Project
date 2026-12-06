@@ -520,6 +520,26 @@
             return `Để hỗ trợ thay đổi thông tin hoặc xử lý đơn hàng tại ${STORE_DATA.brandName}, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website sớm nhất có thể nhé.`;
         }
 
+        // Đổi phương thức thanh toán / ghi chú sau đặt
+        if (/(doi thanh toan|chuyen khoan sau|them ghi chu|ghi chu don|nhac shop|luu y don)/.test(qNorm)) {
+            return `Nếu sau khi đặt hàng bạn muốn điều chỉnh ghi chú hoặc trao đổi thêm về thanh toán, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} sớm nhất có thể để cửa hàng hỗ trợ nhé.`;
+        }
+
+        // Phí vận chuyển / freeship
+        if (/(phi ship|phi giao hang|tien ship|freeship|mien phi van chuyen|bao nhieu tien ship)/.test(qNorm)) {
+            return `Phí vận chuyển và các chương trình ưu đãi giao hàng (nếu có) phụ thuộc vào khu vực giao nhận và thông tin đơn hàng. Bạn đọc có thể kiểm tra khi đặt hoặc gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} để được hỗ trợ thêm nhé.`;
+        }
+
+        // Thời gian giao hàng dự kiến
+        if (/(may ngay|bao nhieu ngay|thoi gian giao|giao mat bao lau|bao lau thi nhan)/.test(qNorm)) {
+            return `Thời gian giao hàng phụ thuộc vào khu vực nhận và đơn vị vận chuyển. Nếu cần kiểm tra tiến độ cụ thể cho đơn của mình, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} nhé.`;
+        }
+
+        // Kiểm tra hàng trước khi nhận / đồng kiểm
+        if (/(dong kiem|kiem tra hang|mo hang xem|xem hang truoc)/.test(qNorm)) {
+            return `Quy định và hỗ trợ kiểm tra khi nhận hàng phụ thuộc vào đơn vị vận chuyển và thông tin đơn hàng. Bạn đọc có thể điền thông tin gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} nếu cần tư vấn thêm nhé.`;
+        }
+        
         // 6. Cách đặt hàng / mua hàng / thanh toán / giao hàng
         if (/(cach dat|cach mua|quy trinh|dat hang|thanh toan|gio hang|cod|ship|giao hang)/.test(qNorm)) {
             const stepsText = STORE_DATA.orderSteps.map((s, i) => `${i + 1}. ${s}`).join("\n");
