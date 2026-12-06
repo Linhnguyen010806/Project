@@ -669,7 +669,107 @@
         if (/(dang nhap|dang ky|tai khoan|mat khau|gio hang bi loi|khong them duoc)/.test(qNorm)) {
             return `Nếu gặp vướng mắc về tài khoản hoặc thao tác đặt hàng trên website ${STORE_DATA.brandName}, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} để được hỗ trợ kịp thời nhé.`;
         }
-        
+
+        //Bổ sung 20 câu hỏi khác
+        // 1. Đã đặt hàng nhưng không thấy email/tin nhắn xác nhận
+        if (/(khong thay xac nhan|chua nhan xac nhan|khong thay mail|khong thay email|quen ma don|mat ma don)/.test(qNorm)) {
+            return `Nếu bạn đã đặt hàng nhưng chưa thấy xác nhận hoặc cần hỗ trợ tìm lại thông tin đơn, bạn đọc vui lòng kiểm tra hộp thư rác (Spam) hoặc điền thông tin gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} để cửa hàng hỗ trợ nhé.`;
+        }
+
+        // 2. Đã đặt xong nhưng muốn đổi phương thức thanh toán / ghi chú
+        if (/(doi thanh toan|chuyen khoan sau|them ghi chu|ghi chu don|nhac shop|luu y don)/.test(qNorm)) {
+            return `Nếu sau khi đặt hàng bạn muốn điều chỉnh ghi chú hoặc trao đổi thêm về thanh toán, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} sớm nhất có thể để cửa hàng hỗ trợ nhé.`;
+        }
+
+        // 3. Giao thiếu sách / giao nhầm cuốn / thiếu quà tặng kèm
+        if (/(giao thieu|thieu sach|thieu cuon|thieu qua|nham cuon|sai sach)/.test(qNorm)) {
+            return `Nếu đơn hàng của bạn bị giao thiếu sách, nhầm cuốn hoặc phát sinh thiếu sót, bạn đọc vui lòng giữ nguyên tình trạng sản phẩm và điền thông tin gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} để cửa hàng kiểm tra và xử lý nhé.`;
+        }
+
+        // 4. Làm theo hướng dẫn trên web nhưng không đặt được / bị lỗi thao tác
+        if (/(khong dat duoc|khong thanh toan duoc|loi web|bi loi|khong bam duoc|khong gui duoc)/.test(qNorm)) {
+            return `Nếu bạn đã thao tác theo hướng dẫn trên website nhưng gặp lỗi hoặc không hoàn tất được, bạn đọc vui lòng thử tải lại trang hoặc điền thông tin gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} để được hỗ trợ nhé.`;
+        }
+
+        // 5. Hỏi cách tìm sách / lọc sách / xem chi tiết trên web
+        if (/(cach tim|tim kiem sao|loc sach sao|xem o dau|vao dau xem|tim o dau)/.test(qNorm)) {
+            return `Bạn có thể tra cứu trực tiếp theo tên sách, thể loại hoặc mức giá ngay tại đây, hoặc duyệt danh mục trên website ${STORE_DATA.brandName}. Nếu vẫn chưa tìm thấy thông tin cần thiết, bạn đọc có thể gửi phản hồi ở ${STORE_DATA.contactPage} nhé.`;
+        }
+
+        // 6. Đặt sách số lượng lớn / mua sỉ / tặng trường học, cơ quan
+        if (/(so luong lon|mua si|gia si|chiet khau|tang truong|cong ty|co quan|lam su kien)/.test(qNorm)) {
+            return `Với nhu cầu đặt sách số lượng lớn, mua sỉ hoặc đặt cho đơn vị/sự kiện, bạn đọc vui lòng điền thông tin số lượng và đầu sách rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} để được hỗ trợ chi tiết nhé.`;
+        }
+
+        // 7. Hỏi về hóa đơn / chứng từ mua hàng
+        if (/(hoa don|vat|xuat hoa don|bien lai|chung tu)/.test(qNorm)) {
+            return `Thông tin hỗ trợ về hóa đơn hoặc chứng từ mua hàng tại ${STORE_DATA.brandName} được tiếp nhận qua ${STORE_DATA.contactPage} của website. Bạn đọc vui lòng điền thông tin để cửa hàng hỗ trợ thêm nhé.`;
+        }
+
+        // 8. Hỏi về bọc sách / gói quà / đóng gói
+        if (/(boc sach|goi qua|dong goi|chong soc|hop qua)/.test(qNorm)) {
+            return `Các yêu cầu hỗ trợ riêng về đóng gói hoặc lưu ý cho đơn hàng tại ${STORE_DATA.brandName} bạn đọc có thể điền thông tin và gửi phản hồi ở ${STORE_DATA.contactPage} của website để cửa hàng kiểm tra hỗ trợ nhé.`;
+        }
+
+        // 9. Hỏi về kiểm tra hàng trước khi nhận / đồng kiểm
+        if (/(dong kiem|kiem tra hang|mo hang xem|xem hang truoc)/.test(qNorm)) {
+            return `Quy định và hỗ trợ kiểm tra khi nhận hàng phụ thuộc vào đơn vị vận chuyển và thông tin đơn hàng. Bạn đọc có thể điền thông tin gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} nếu cần tư vấn thêm nhé.`;
+        }
+
+        // 10. Đã gửi phản hồi/liên hệ rồi thì bao lâu có phản hồi
+        if (/(bao lau phan hoi|khi nao phan hoi|da gui lien he|da gui phan hoi|cho phan hoi)/.test(qNorm)) {
+            return `Sau khi bạn đọc điền thông tin và gửi phản hồi ở ${STORE_DATA.contactPage}, ${STORE_DATA.brandName} sẽ tiếp nhận và phản hồi trong thời gian sớm nhất có thể nhé.`;
+        }
+
+        // 11. Thời gian giao hàng dự kiến
+        if (/(may ngay|bao nhieu ngay|thoi gian giao|giao mat bao lau|bao lau thi nhan)/.test(qNorm)) {
+            return `Thời gian giao hàng phụ thuộc vào khu vực nhận và đơn vị vận chuyển. Nếu cần kiểm tra tiến độ cụ thể cho đơn của mình, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} nhé.`;
+        }
+
+        // 12. Phí vận chuyển / freeship
+        if (/(phi ship|phi giao hang|tien ship|freeship|mien phi van chuyen|bao nhieu tien ship)/.test(qNorm)) {
+            return `Phí vận chuyển và các chương trình ưu đãi giao hàng (nếu có) phụ thuộc vào khu vực giao nhận và thông tin đơn hàng. Bạn đọc có thể kiểm tra khi đặt hoặc gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} để được hỗ trợ thêm nhé.`;
+        }
+
+        // 13. Phạm vi giao hàng (tỉnh xa / toàn quốc / giao nhanh)
+        if (/(giao toan quoc|giao tinh|tinh xa|giao hoa toc|giao nhanh|giao o dau)/.test(qNorm)) {
+            return `Nếu bạn cần tư vấn thêm về khu vực giao nhận hoặc hỗ trợ đặc biệt cho đơn hàng, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} nhé.`;
+        }
+
+        // 14. Đặt sách theo yêu cầu / tìm sách không có trên danh mục
+        if (/(dat sach theo yeu cau|nhap theo yeu cau|tim sach khong co|khong thay sach|sach hiem|tai ban)/.test(qNorm)) {
+            return `Nếu bạn đang cần tìm hoặc đặt thêm đầu sách chưa có trên danh mục, bạn đọc vui lòng điền thông tin đầu sách rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} để cửa hàng hỗ trợ nhé.`;
+        }
+
+        // 15. Hỏi về tài khoản / đăng nhập / quên mật khẩu / giỏ hàng lỗi
+        if (/(dang nhap|dang ky|tai khoan|mat khau|gio hang bi loi|khong them duoc|mat gio hang)/.test(qNorm)) {
+            return `Nếu gặp vướng mắc về tài khoản hoặc thao tác đặt hàng trên website ${STORE_DATA.brandName}, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} để được hỗ trợ kịp thời nhé.`;
+        }
+
+        // 16. Hỏi về tình trạng bản in / tái bản / bìa cứng hay bìa mềm
+        if (/(bia cung|bia mem|tai ban lan|nam xuat ban|nha xuat ban|nxb)/.test(qNorm)) {
+            return `Thông tin chi tiết về ấn bản của từng đầu sách được cập nhật theo từng sản phẩm. Nếu cần xác nhận kỹ hơn trước khi đặt, bạn đọc vui lòng điền thông tin gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} nhé.`;
+        }
+
+        // 17. Hỏi về hoàn tiền sau đổi/trả hoặc hủy đơn
+        if (/(bao lau hoan tien|khi nao hoan tien|chua nhan tien|hoan tien vao dau)/.test(qNorm)) {
+            return `Các trường hợp hỗ trợ đổi trả hoặc xử lý hoàn tiền liên quan đến đơn hàng tại ${STORE_DATA.brandName} sẽ được tiếp nhận và giải quyết qua ${STORE_DATA.contactPage} của website. Bạn đọc vui lòng điền thông tin để được hỗ trợ nhé.`;
+        }
+
+        // 18. Hỏi về chính sách tích điểm / khách hàng thân thiết / thẻ thành viên
+        if (/(tich diem|diem thuong|khach hang than thiet|thanh vien|vip)/.test(qNorm)) {
+            return `Thông tin về các chương trình ưu đãi và hỗ trợ khách hàng tại ${STORE_DATA.brandName} được cập nhật trên website. Nếu cần hỗ trợ thêm, bạn đọc vui lòng điền thông tin gửi phản hồi ở ${STORE_DATA.contactPage} nhé.`;
+        }
+
+        // 19. Yêu cầu gặp nhân viên / tư vấn viên trực tiếp
+        if (/(gap nhan vien|tu van vien|nguoi that|ho tro truc tiep|noi chuyen voi shop|admin)/.test(qNorm)) {
+            return `Trợ lý hỗ trợ giải đáp nhanh các thông tin và chính sách cơ bản trên website. Để được nhân viên ${STORE_DATA.brandName} hỗ trợ trực tiếp và chi tiết hơn, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} nhé.`;
+        }
+
+        // 20. Hỏi về độ tuổi / trình độ phù hợp của sách
+        if (/(do tuoi|may tuoi|cho be may tuoi|trinh do nao|nguoi moi bat dau|co ban hay nang cao)/.test(qNorm)) {
+            return `Bạn có thể xem phần tóm tắt của từng đầu sách để chọn lựa phù hợp, hoặc gửi yêu cầu tư vấn chi tiết hơn qua ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} để được hỗ trợ thêm nhé.`;
+        }
         // 17. Tra cứu tên sách cụ thể
         const matchedBooks = searchBooks(question);
         if (matchedBooks.length > 0) {
