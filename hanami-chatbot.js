@@ -542,7 +542,7 @@
         if (/(dong kiem|kiem tra hang|mo hang xem|xem hang truoc)/.test(qNorm)) {
             return `Quy định và hỗ trợ kiểm tra khi nhận hàng phụ thuộc vào đơn vị vận chuyển và thông tin đơn hàng. Bạn đọc có thể điền thông tin gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} nếu cần tư vấn thêm nhé.`;
         }
-        
+
         // 6. Cách đặt hàng / mua hàng / thanh toán / giao hàng
         if (/(cach dat|cach mua|quy trinh|dat hang|thanh toan|gio hang|cod|ship|giao hang)/.test(qNorm)) {
             const stepsText = STORE_DATA.orderSteps.map((s, i) => `${i + 1}. ${s}`).join("\n");
@@ -569,7 +569,8 @@
         if (/(khuyen mai|uu dai|giam gia|giam\s*\d+\s*%|giam\s+\d+|ma giam|voucher|sale|deal)/.test(qNorm)) {
             return promoReply();
         }
-// Tra cứu sách theo tác giả
+
+        // Tra cứu sách theo tác giả
         if (/(tac gia|nha van|cua tac gia|cua nha van)/.test(qNorm)) {
             const knownAuthors = Array.from(
                 new Set(
@@ -593,6 +594,7 @@
 
             return `Hiện ${STORE_DATA.brandName} chưa cập nhật đầu sách của tác giả này. Bạn đọc có thể điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website để cửa hàng hỗ trợ thêm nhé.`;
         }
+
         // 10. Tra cứu theo thể loại
         for (const rule of CATEGORY_FILTERS) {
             if (rule.regex.test(qNorm)) {
@@ -667,16 +669,6 @@
                 return `Dưới đây là các đầu sách có mức giá vừa tiền trên trang:\n\n${chosen.map(formatBookCard).join("\n\n")}`;
             }
         }
-// Tra cứu theo thể loại
-        for (const rule of CATEGORY_FILTERS) {
-            if (rule.regex.test(qNorm)) {
-                const listItems = allBooks.filter((b) => normalizeText(b.category) === rule.key);
-                if (listItems.length > 0) {
-                    return `Dưới đây là các đầu sách thuộc ${rule.label}:\n\n${listItems.map(formatBookCard).join("\n\n")}`;
-                }
-                return `Hiện ${STORE_DATA.brandName} chưa cập nhật đầu sách thuộc danh mục ${rule.label}. Bạn đọc có thể điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website nhé.`;
-            }
-        }
 
         // Thời gian giao hàng dự kiến
         if (/(may ngay|bao nhieu ngay|thoi gian giao|giao mat bao lau|bao lau thi nhan)/.test(qNorm)) {
@@ -693,7 +685,7 @@
             return `Nếu gặp vướng mắc về tài khoản hoặc thao tác đặt hàng trên website ${STORE_DATA.brandName}, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} để được hỗ trợ kịp thời nhé.`;
         }
 
-        //Bổ sung 20 câu hỏi khác
+        // Bổ sung 20 câu hỏi khác
         // 1. Đã đặt hàng nhưng không thấy email/tin nhắn xác nhận
         if (/(khong thay xac nhan|chua nhan xac nhan|khong thay mail|khong thay email|quen ma don|mat ma don)/.test(qNorm)) {
             return `Nếu bạn đã đặt hàng nhưng chưa thấy xác nhận hoặc cần hỗ trợ tìm lại thông tin đơn, bạn đọc vui lòng kiểm tra hộp thư rác (Spam) hoặc điền thông tin gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} để cửa hàng hỗ trợ nhé.`;
@@ -793,6 +785,7 @@
         if (/(do tuoi|may tuoi|cho be may tuoi|trinh do nao|nguoi moi bat dau|co ban hay nang cao)/.test(qNorm)) {
             return `Bạn có thể xem phần tóm tắt của từng đầu sách để chọn lựa phù hợp, hoặc gửi yêu cầu tư vấn chi tiết hơn qua ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} để được hỗ trợ thêm nhé.`;
         }
+
         // 17. Tra cứu tên sách cụ thể
         const matchedBooks = searchBooks(question);
         if (matchedBooks.length > 0) {
@@ -892,21 +885,23 @@ Quy tắc:
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-4px); }
         }
-        @keyframes hcbGlow {
-            0% { box-shadow: 0 0 0 0 rgba(224, 146, 68, 0.7), 0 10px 24px rgba(58, 34, 18, 0.36); }
-            70% { box-shadow: 0 0 0 14px rgba(224, 146, 68, 0), 0 10px 24px rgba(58, 34, 18, 0.36); }
-            100% { box-shadow: 0 0 0 0 rgba(224, 146, 68, 0), 0 10px 24px rgba(58, 34, 18, 0.36); }
-        }
-        @keyframes hcbSweep {
-            0% { left: -85%; }
-            32%, 100% { left: 145%; }
+        @keyframes hcbPulseRing {
+            0% {
+                box-shadow: 0 0 0 0 rgba(224, 146, 68, 0.65), 0 10px 24px rgba(58, 34, 18, 0.36);
+            }
+            70% {
+                box-shadow: 0 0 0 14px rgba(224, 146, 68, 0), 0 12px 28px rgba(58, 34, 18, 0.42);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(224, 146, 68, 0), 0 10px 24px rgba(58, 34, 18, 0.36);
+            }
         }
         @keyframes hcbSpark {
             0%, 100% { transform: scale(1) rotate(0deg); }
             50% { transform: scale(1.25) rotate(15deg); }
         }
         @keyframes hcbOpen {
-            from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+            from { opacity: 0; transform: translateY(10px) scale(0.96); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes hcbBounce {
@@ -914,30 +909,16 @@ Quy tắc:
             40% { transform: scale(1); opacity: 1; }
         }
 
-       #hanamiCbRoot {
+        #hanamiCbRoot {
             position: fixed;
             right: 24px;
             bottom: 24px;
             z-index: 99999;
             font-family: 'Be Vietnam Pro', sans-serif;
         }
-        
-        @keyframes hcbPulseRing {
-            0% {
-                box-shadow: 0 0 0 0 rgba(217, 130, 54, 0.55), 0 10px 24px rgba(58, 34, 18, 0.35);
-            }
-            70% {
-                box-shadow: 0 0 0 13px rgba(217, 130, 54, 0), 0 12px 28px rgba(58, 34, 18, 0.42);
-            }
-            100% {
-                box-shadow: 0 0 0 0 rgba(217, 130, 54, 0), 0 10px 24px rgba(58, 34, 18, 0.35);
-            }
-        }
 
         #hanamiCbToggle {
-            position: fixed;
-            right: 24px;
-            bottom: 24px;
+            position: relative;
             width: 62px;
             height: 62px;
             border-radius: 50%;
@@ -947,12 +928,11 @@ Quy tắc:
             align-items: center;
             justify-content: center;
             gap: 1px;
-            background: linear-gradient(145deg, #8A5229 0%, #5B3216 58%, #3D200D 100%);
+            background: linear-gradient(145deg, #965A2E 0%, #633719 58%, #3F210E 100%);
             color: #FFF9F2;
-            border: 2px solid rgba(255, 236, 209, 0.65);
+            border: 2px solid rgba(255, 236, 209, 0.7);
             cursor: pointer;
-            z-index: 99999;
-            animation: hcbPulseRing 2.6s infinite;
+            animation: hcbPulseRing 2.6s infinite, hcbFloat 3.4s ease-in-out infinite;
             transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
         }
 
@@ -969,6 +949,7 @@ Quy tắc:
             font-size: 13px;
             line-height: 1;
             color: #FFD599;
+            animation: hcbSpark 2s ease-in-out infinite;
         }
 
         .hcb-btn-label {
@@ -990,37 +971,16 @@ Quy tắc:
             border: 2px solid #FFF9F2;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
         }
-        .hcb-status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #7CFF9B;
-            box-shadow: 0 0 8px #7CFF9B;
-            flex-shrink: 0;
-        }
-        .hcb-star {
-            color: #FFE9BF;
-            font-size: 0.95rem;
-            animation: hcbSpark 2s ease-in-out infinite;
-        }
-        .hcb-tag {
-            background: #FFF8EE;
-            color: #4B2B15;
-            font-size: 0.68rem;
-            font-weight: 800;
-            padding: 2px 8px;
-            border-radius: 999px;
-        }
 
         #hanamiCbPanel {
             display: none;
             position: fixed;
             right: 24px;
-            bottom: 94px;
+            bottom: 96px;
             width: 364px;
             max-width: calc(100vw - 32px);
             height: 478px;
-            max-height: calc(100vh - 120px);
+            max-height: calc(100vh - 124px);
             background: #FFFFFF;
             border: 1.5px solid #D9BE9F;
             border-radius: 18px;
@@ -1194,7 +1154,6 @@ Quy tắc:
             <span class="hcb-btn-spark">✦</span>
             <span class="hcb-btn-label">AI</span>
         </button>
-            
         <div id="hanamiCbPanel" role="dialog" aria-label="Trợ lý Hanami Bookstore">
             <div class="hcb-header">
                 <div class="hcb-header-left">
