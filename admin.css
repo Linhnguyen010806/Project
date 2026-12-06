@@ -330,3 +330,144 @@ th {
   .app-body { flex-direction: column; }
   .sidebar { width: 100%; }
 }
+
+
+/* ================================
+   NÚT NHẬP - XUẤT KHO
+================================ */
+
+#tblKhoSach .btn-kho-nhap,
+#tblKhoSach .btn-kho-xuat {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin: 3px;
+}
+
+/* Nút nhập kho */
+#tblKhoSach .btn-kho-nhap {
+    background-color: #E8F0E5;
+    color: #426B45;
+}
+
+#tblKhoSach .btn-kho-nhap:hover {
+    background-color: #D4E4CF;
+    transform: translateY(-2px);
+}
+
+/* Nút xuất kho */
+#tblKhoSach .btn-kho-xuat {
+    background-color: #F8E9E5;
+    color: #A34F3D;
+}
+
+#tblKhoSach .btn-kho-xuat:hover {
+    background-color: #F0D6CE;
+    transform: translateY(-2px);
+}
+
+/* Hiệu ứng khi nhấn */
+#tblKhoSach .btn-kho-nhap:active,
+#tblKhoSach .btn-kho-xuat:active {
+    transform: scale(0.96);
+}
+
+
+/* =================================
+   BIỂU ĐỒ THỐNG KÊ KHO SÁCH
+================================= */
+
+.kho-chart-card {
+    background: #FFFFFF;
+    border: 1px solid #EFE5D9;
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin: 22px 0;
+}
+
+.kho-chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.kho-chart-header h3 {
+    color: #76543D;
+    font-size: 17px;
+    margin: 0 0 6px;
+}
+
+.kho-chart-header p {
+    color: #9A8878;
+    font-size: 13px;
+    margin: 0;
+}
+
+.kho-chart-container {
+    position: relative;
+    width: 100%;
+    height: 280px;
+}
+
+/* Ô tìm kiếm và lọc kho sách */
+#timKiemKho,
+#locTheLoaiKho,
+#locTrangThaiKho {
+    height: 40px;
+    padding: 0 13px;
+    border: 1px solid #E5D5C5;
+    border-radius: 9px;
+    background-color: #FFFFFF;
+    color: #6B5545;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+/* Độ rộng từng ô */
+#timKiemKho {
+    width: 260px;
+}
+
+#locTheLoaiKho {
+    width: 190px;
+    cursor: pointer;
+}
+
+#locTrangThaiKho {
+    width: 170px;
+    cursor: pointer;
+}
+
+/* Chữ gợi ý trong ô tìm kiếm */
+#timKiemKho::placeholder {
+    color: #AD9A89;
+}
+
+/* Khi rê chuột */
+#timKiemKho:hover,
+#locTheLoaiKho:hover,
+#locTrangThaiKho:hover {
+    border-color: #C5A88E;
+}
+
+/* Khi bấm vào */
+#timKiemKho:focus,
+#locTheLoaiKho:focus,
+#locTrangThaiKho:focus {
+    border-color: #A9876B;
+    box-shadow: 0 0 0 3px rgba(169, 135, 107, 0.13);
+}
+
+/* Hiệu ứng khi rê chuột vào danh sách lựa chọn */
+#locTheLoaiKho option,
+#locTrangThaiKho option {
+    color: #6B5545;
+    background-color: #FFFFFF;
+}

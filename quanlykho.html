@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý kho sách - Hanami BookStore</title>
+
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body class="app-body">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">HANAMI ADMIN</div>
+
+        <a href="dashboard.html" class="menu-link">
+            📊 Tổng quan hệ thống
+        </a>
+
+        <a href="quanlykho.html" class="menu-link active">
+            📚 Quản lý kho sách
+        </a>
+
+        <a href="customers.html" class="menu-link">
+            👥 Quản lý khách hàng
+        </a>
+
+        <a href="index.html" class="menu-link">
+            🏠 Trang bán sách
+        </a>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+
+        <header class="topbar">
+            <strong>Quản lý kho sách</strong>
+
+            <div class="topbar-actions">
+                <span id="adminName"
+                      style="font-size:13px; color:#64748b;"></span>
+
+                <button type="button" class="btn-sm"
+                        id="btnOpenPass">
+                    🔑 Đổi mật khẩu
+                </button>
+
+                <button type="button" class="btn-sm btn-logout"
+                        onclick="logoutAdmin()">
+                    Đăng xuất
+                </button>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <!-- QUẢN LÝ KHO SÁCH -->
+            <section class="card" id="quanLyKho">
+
+                <div class="card-head">
+                    <h3>📚 Danh sách kho sách</h3>
+
+                    <div class="filter-btns">
+                        <button type="button" id="btnNhapKho">
+                            + Nhập kho
+                        </button>
+
+                        <button type="button" id="btnXuatKho">
+                            − Xuất kho
+                        </button>
+                    </div>
+                </div>
+
+                <!-- THỐNG KÊ KHO -->
+                <div class="kpi-grid kho-kpi">
+
+                    <div class="card">
+                        <div class="kpi-title">Tổng đầu sách</div>
+                        <div class="kpi-num" id="khoTongDauSach">0</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="kpi-title">Tổng số lượng tồn</div>
+                        <div class="kpi-num" id="khoTongSoLuong">0</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="kpi-title">Sắp hết hàng</div>
+                        <div class="kpi-num" id="khoSapHet">0</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="kpi-title">Hết hàng</div>
+                        <div class="kpi-num" id="khoHetHang">0</div>
+                    </div>
+
+                </div>
+
+
+
+            <!-- BIỂU ĐỒ THỐNG KÊ NHẬP - XUẤT KHO -->
+            <div class="kho-chart-card">
+                <div class="kho-chart-header">
+                    <div>
+                        <h3>📊 Thống kê nhập – xuất kho</h3>
+                        <p>Số lượng sách giao dịch trong 6 tháng gần nhất</p>
+                    </div>
+                </div>
+
+                <div class="kho-chart-container">
+                    <canvas id="khoChart"></canvas>
+                </div>
+            </div>
+
+
+
+                <!-- TÌM KIẾM VÀ LỌC -->
+                <div class="kho-toolbar">
+
+                    <input
+                        type="text"
+                        id="timKiemKho"
+                        placeholder="Tìm theo mã sách, tên sách hoặc tác giả..."
+                    >
+
+                    <select id="locTheLoaiKho">
+                        <option value="all">Tất cả thể loại</option>
+                        <option value="phat-trien-ban-than">Phát triển bản thân</option>
+                        <option value="tieu-thuyet">Tiểu thuyết</option>
+                        <option value="thieu-nhi">Thiếu nhi</option>
+                        <option value="kinh-doanh">Kinh doanh</option>
+                        <option value="sach-hoc-ngoai-ngu">Sách học ngoại ngữ</option>
+                        <option value="sach-tham-khao">Sách tham khảo</option>
+                    </select>
+
+                    <select id="locTrangThaiKho">
+                        <option value="all">Tất cả trạng thái</option>
+                        <option value="con-hang">Còn hàng</option>
+                        <option value="sap-het">Sắp hết hàng</option>
+                        <option value="het-hang">Hết hàng</option>
+                    </select>
+
+                </div>
+
+                <!-- DANH SÁCH SÁCH -->
+                <div class="table-responsive">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã sách</th>
+                                <th>Tên sách</th>
+                                <th>Tác giả</th>
+                                <th>Thể loại</th>
+                                <th>Tồn kho</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tblKhoSach">
+                            <tr>
+                                <td colspan="7">
+                                    Đang tải dữ liệu kho...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <!-- LỊCH SỬ KHO -->
+                <div class="card-head" style="margin-top:25px;">
+                    <h3>📋 Lịch sử nhập – xuất kho</h3>
+                </div>
+
+                <div class="table-responsive">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Mã sách</th>
+                                <th>Tên sách</th>
+                                <th>Loại giao dịch</th>
+                                <th>Số lượng</th>
+                                <th>Ghi chú</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tblLichSuKho">
+                            <tr>
+                                <td colspan="6">
+                                    Chưa có giao dịch nào.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL NHẬP / XUẤT KHO -->
+    <div class="modal-bg" id="khoModal">
+
+        <div class="modal-card">
+
+            <div class="modal-top">
+                <h3 id="khoModalTitle">Nhập kho</h3>
+
+                <button type="button" class="close-x"
+                        id="btnDongKho">
+                    &times;
+                </button>
+            </div>
+
+            <form id="khoForm">
+
+                <div class="form-group">
+                    <label>Chọn sách</label>
+
+                    <select id="khoChonSach" required>
+                        <option value="">-- Chọn sách --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Số lượng</label>
+
+                    <input
+                        type="number"
+                        id="khoSoLuong"
+                        min="1"
+                        step="1"
+                        required
+                        placeholder="Nhập số lượng"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Ghi chú</label>
+
+                    <input
+                        type="text"
+                        id="khoGhiChu"
+                        placeholder="Ví dụ: Nhập hàng đợt 1"
+                    >
+                </div>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="btnXacNhanKho">
+                    Xác nhận
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- MODAL ĐỔI MẬT KHẨU -->
+    <div class="modal-bg" id="passModal">
+
+        <div class="modal-card">
+
+            <div class="modal-top">
+                <h3>Đổi mật khẩu Admin</h3>
+
+                <button type="button" class="close-x"
+                        id="btnClosePass">
+                    &times;
+                </button>
+            </div>
+
+            <div id="passMsg" class="alert"></div>
+
+            <form id="passForm">
+
+                <div class="form-group">
+                    <label>Mật khẩu hiện tại</label>
+                    <input type="password" id="oldPass" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Mật khẩu mới</label>
+                    <input type="password" id="newPass" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Xác nhận mật khẩu mới</label>
+                    <input type="password" id="confPass" required>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Cập nhật mật khẩu
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="admin-auth.js"></script>
+<script src="quanlykho.js"></script>
+
+
+</body>
+</html>
