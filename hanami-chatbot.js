@@ -1,5 +1,8 @@
 (function () {
     if (document.getElementById("hanamiCbRoot")) return;
+    const path = window.location.pathname;
+    const isHomePage = path === "/" || path.endsWith("/index.html") || path.endsWith("index.html");
+    if (!isHomePage) return;
 
     // Nhập /key AIza... ngay trong khung chat nếu muốn bật thêm Gemini AI
     let GEMINI_API_KEY = localStorage.getItem("hanami_gemini_key") || "";
@@ -912,45 +915,80 @@ Quy tắc:
         }
 
        #hanamiCbRoot {
-            position: absolute;
-            top: 80px;
-            right: 20px;
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
             z-index: 99999;
             font-family: 'Be Vietnam Pro', sans-serif;
         }
+        
+        @keyframes hcbPulseRing {
+            0% {
+                box-shadow: 0 0 0 0 rgba(217, 130, 54, 0.55), 0 10px 24px rgba(58, 34, 18, 0.35);
+            }
+            70% {
+                box-shadow: 0 0 0 13px rgba(217, 130, 54, 0), 0 12px 28px rgba(58, 34, 18, 0.42);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(217, 130, 54, 0), 0 10px 24px rgba(58, 34, 18, 0.35);
+            }
+        }
+
         #hanamiCbToggle {
-            position: relative;
-            overflow: hidden;
-            display: inline-flex;
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 8px;
-            background: linear-gradient(135deg, #E09244 0%, #945628 52%, #4B2B15 100%);
-            color: #FFFFFF;
-            border: 2px solid #FFF8EE;
-            border-radius: 999px;
-            padding: 10px 18px;
-            font-size: 0.92rem;
-            font-weight: 700;
-            letter-spacing: 0.2px;
+            justify-content: center;
+            gap: 1px;
+            background: linear-gradient(145deg, #8A5229 0%, #5B3216 58%, #3D200D 100%);
+            color: #FFF9F2;
+            border: 2px solid rgba(255, 236, 209, 0.65);
             cursor: pointer;
-            animation: hcbFloat 2.6s ease-in-out infinite, hcbGlow 2.2s infinite;
-            transition: transform 0.2s ease, filter 0.2s ease;
+            z-index: 99999;
+            animation: hcbPulseRing 2.6s infinite;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
         }
-        #hanamiCbToggle::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: -85%;
-            width: 50%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.52), transparent);
-            transform: skewX(-22deg);
-            animation: hcbSweep 3.2s infinite;
-            pointer-events: none;
-        }
+
         #hanamiCbToggle:hover {
-            transform: translateY(-2px) scale(1.06);
+            transform: translateY(-4px) scale(1.07);
             filter: brightness(1.08);
+        }
+
+        #hanamiCbToggle:active {
+            transform: scale(0.96);
+        }
+
+        .hcb-btn-spark {
+            font-size: 13px;
+            line-height: 1;
+            color: #FFD599;
+        }
+
+        .hcb-btn-label {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            line-height: 1.1;
+            color: #FFFDF9;
+        }
+
+        .hcb-online-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #38E57C;
+            border: 2px solid #FFF9F2;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
         }
         .hcb-status-dot {
             width: 8px;
@@ -976,13 +1014,13 @@ Quy tắc:
 
         #hanamiCbPanel {
             display: none;
-            position: absolute;
-            top: 54px;
-            right: 0;
+            position: fixed;
+            right: 24px;
+            bottom: 94px;
             width: 364px;
             max-width: calc(100vw - 32px);
             height: 478px;
-            max-height: calc(100vh - 140px);
+            max-height: calc(100vh - 120px);
             background: #FFFFFF;
             border: 1.5px solid #D9BE9F;
             border-radius: 18px;
@@ -1151,7 +1189,11 @@ Quy tắc:
     const rootEl = document.createElement("div");
     rootEl.id = "hanamiCbRoot";
     rootEl.innerHTML = `
-        <button type="button" id="hanamiCbToggle" aria-expanded="false">
+        <button type="button" id="hanamiCbToggle" aria-expanded="false" aria-label="Mở trợ lý Hanami Bookstore" title="Trợ lý Hanami Bookstore">
+            <span class="hcb-online-badge"></span>
+            <span class="hcb-btn-spark">✦</span>
+            <span class="hcb-btn-label">AI</span>
+        </button>
             <span class="hcb-status-dot"></span>
             <span class="hcb-star">✦</span>
             <span>Hỏi AI</span>
