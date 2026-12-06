@@ -499,7 +499,7 @@
         }
 
         // 1. Hàng về đến đâu rồi / tiến độ giao hàng / trạng thái đơn hàng
-        if (/(den dau|ve den dau|toi dau|hang ve chua|don di chua|giao den dau|ship den dau|tinh trang don|trang thai don|theo doi don|van don|bao lau giao)/.test(qNorm)) {
+        if (/(den dau|ve den dau|toi dau|hang ve chua|don di chua|giao den dau|ship den dau|tinh trang don|trang thai don|theo doi don|van don|bao lau giao|chua nhan|chua giao|chua toi|chua nhan duoc|giao cham|ship cham|giao lau|ship lau|tre hen)/.test(qNorm)) {
             return `Trợ lý hiện chưa tra cứu trực tiếp trạng thái vận chuyển từng đơn hàng. Bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} kèm mã/thông tin đơn hàng để cửa hàng kiểm tra và phản hồi sớm nhất nhé.`;
         }
 
@@ -786,6 +786,34 @@
             return `Bạn có thể xem phần tóm tắt của từng đầu sách để chọn lựa phù hợp, hoặc gửi yêu cầu tư vấn chi tiết hơn qua ${STORE_DATA.contactPage} của website ${STORE_DATA.brandName} để được hỗ trợ thêm nhé.`;
         }
 
+        // Câu hỏi phát sinh ngoài luồng thường gặp
+        if (/(bao mat|thong tin ca nhan|ro ri|quyen rieng tu|du lieu khach hang)/.test(qNorm)) {
+            return `Thông tin liên hệ và hỗ trợ của khách hàng tại ${STORE_DATA.brandName} được dùng để phục vụ tư vấn và xử lý yêu cầu trên website. Nếu cần hỗ trợ thêm, bạn đọc vui lòng gửi phản hồi ở ${STORE_DATA.contactPage} nhé.`;
+        }
+        if (/(dieu khoan|quy dinh|su dung web|chinh sach web)/.test(qNorm)) {
+            return `Bạn đọc có thể tham khảo các thông tin và chính sách trên website ${STORE_DATA.brandName}, hoặc điền thông tin gửi phản hồi ở ${STORE_DATA.contactPage} nếu cần giải đáp thêm nhé.`;
+        }
+        if (/(fanpage|facebook|fb|instagram|ig|tiktok|youtube|mang xa hoi|kenh khac)/.test(qNorm)) {
+            return `Các kênh thông tin và hỗ trợ của ${STORE_DATA.brandName} được cập nhật trên website. Bạn đọc có thể điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website để kết nối và được hỗ trợ nhé.`;
+        }
+        if (/(ung dung|app|tai app|tren dien thoai|ios|android)/.test(qNorm)) {
+            return `Hiện tại bạn đọc có thể duyệt sách, đặt hàng và gửi phản hồi trực tiếp trên website của ${STORE_DATA.brandName} ở cả điện thoại và máy tính nhé.`;
+        }
+        if (/(tuyen dung|viec lam|cong tac vien|ctv|thuc tap|nop cv|ung tuyen)/.test(qNorm)) {
+            return `Nếu bạn quan tâm đến thông tin tuyển dụng hoặc hợp tác cùng ${STORE_DATA.brandName}, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website để cửa hàng tiếp nhận nhé.`;
+        }
+        if (/(hop tac|ky gui|gui sach|doi tac|lien ket|quang cao|tai tro)/.test(qNorm)) {
+            return `Với các đề xuất hợp tác, ký gửi sách hoặc hỗ trợ liên kết cùng ${STORE_DATA.brandName}, bạn đọc vui lòng điền thông tin chi tiết và gửi phản hồi ở ${STORE_DATA.contactPage} của website nhé.`;
+        }
+        if (/(loi anh|khong hien anh|sai gia|nham gia|sai thong tin|hien thi sai)/.test(qNorm)) {
+            return `Nếu bạn thấy thông tin hiển thị trên website ${STORE_DATA.brandName} có sai sót hoặc lỗi giao diện, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} để cửa hàng kiểm tra và cập nhật nhé.`;
+        }
+        if (/(so dien thoai|sdt|dien thoai|email|gmail|thu dien tu|ket noi shop)/.test(qNorm)) {
+            return `Để gửi yêu cầu hoặc liên hệ hỗ trợ với ${STORE_DATA.brandName}, bạn đọc vui lòng điền thông tin rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website để được phản hồi sớm nhất nhé.`;
+        }
+        if (/(gop y|phan nan|khong hai long|te qua|cham qua|thac mac)/.test(qNorm)) {
+            return `${STORE_DATA.brandName} luôn lắng nghe mọi góp ý để cải thiện trải nghiệm. Bạn đọc vui lòng điền thông tin chi tiết rồi gửi phản hồi ở ${STORE_DATA.contactPage} của website nhé.`;
+        }
         // 17. Tra cứu tên sách cụ thể
         const matchedBooks = searchBooks(question);
         if (matchedBooks.length > 0) {
