@@ -511,5 +511,24 @@ function capNhatThanhToan() {
 document.querySelector("form").addEventListener("submit", function(event) {
     event.preventDefault();
 
+    // Thông báo đặt hàng thành công
     alert("Đặt hàng thành công!");
+    // Quay về trang chủ
+    window.location.href = "index.html";
+    // Xóa thông tin nhận hàng
+    document.querySelector("form").reset();
+
+    // Xóa dữ liệu giỏ hàng trong LocalStorage
+    localStorage.removeItem("gioHang");
+
+    // Xóa sản phẩm trên trang mua hàng
+    document.getElementById("checkoutItems").innerHTML = "";
+
+    // Đưa các khoản tiền về 0
+    document.getElementById("tamTinh").textContent = "0đ";
+    document.getElementById("tongThanhToan").textContent = "0đ";
+
+    // Cập nhật số lượng giỏ hàng
+    capNhatGioHang();
+    
 });
