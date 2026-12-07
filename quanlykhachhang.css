@@ -1,0 +1,288 @@
+/* =========================================================
+   DASHBOARD QUẢN LÝ ĐỘC GIẢ THÂN THIẾT - SANG TRỌNG & ĐẲNG CẤP
+========================================================= */
+
+/* --- 4 Thẻ KPI cao cấp --- */
+.kh-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.kh-kpi-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kh-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
+}
+
+/* Vạch màu điểm nhấn phía trên thẻ */
+.kh-kpi-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--primary);
+}
+
+.kh-kpi-card.is-sky::before     { background: #0284c7; }
+.kh-kpi-card.is-amber::before   { background: var(--accent); }
+.kh-kpi-card.is-emerald::before { background: var(--success); }
+
+.kh-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.kh-kpi-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.kh-badge-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.kh-badge-pill.sky     { background: #e0f2fe; color: #0369a1; }
+.kh-badge-pill.amber   { background: #fef3c7; color: #b45309; }
+.kh-badge-pill.emerald { background: #dcfce7; color: #15803d; }
+
+.kh-kpi-number {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.kh-kpi-subtext {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.kh-mini-bar {
+  margin-top: 12px;
+  height: 5px;
+  width: 100%;
+  background: #f1f5f9;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.kh-mini-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.kh-kpi-card.is-sky .kh-mini-bar span     { background: #0284c7; }
+.kh-kpi-card.is-amber .kh-mini-bar span   { background: var(--accent); }
+.kh-kpi-card.is-emerald .kh-mini-bar span { background: var(--success); }
+
+
+/* --- Khung Layout 2 Cột (Bảng phân hạng & Biểu đồ) --- */
+.kh-split-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 20px;
+}
+
+.kh-card-premium {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+}
+
+.kh-card-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.kh-chart-container {
+  position: relative;
+  height: 200px;
+  margin-top: 8px;
+}
+
+.kh-chart-legend {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: space-around;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+
+/* --- Toolbar Tìm kiếm & Bộ lọc --- */
+.kh-toolbar-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+
+.kh-search-input {
+  flex: 1;
+  min-width: 260px;
+  max-width: 440px;
+  height: 38px;
+  padding: 0 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13.5px;
+  background: #ffffff;
+  color: var(--text);
+}
+
+.kh-select-filter {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  background: #ffffff;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.kh-search-input:focus,
+.kh-select-filter:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
+}
+
+
+/* --- Bảng dữ liệu & Hạng thẻ --- */
+.kh-table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.kh-table-custom {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.kh-table-custom thead th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.kh-table-custom tbody td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.kh-table-custom tbody tr:hover {
+  background: #f8fafc;
+}
+
+.kh-tag-rank {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.kh-tag-rank.silver  { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.kh-tag-rank.gold    { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+.kh-tag-rank.diamond { background: #1e293b; color: #fbbf24; border: 1px solid #334155; }
+
+
+/* --- Modal Chi tiết Hồ sơ Hội viên --- */
+.kh-modal-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.kh-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  font-size: 13.5px;
+  margin-top: 10px;
+}
+
+.kh-tier-progress-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.kh-tier-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.kh-tier-bar {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.kh-tier-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+@media (max-width: 1024px) {
+  .kh-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kh-split-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .kh-kpi-grid { grid-template-columns: 1fr; }
+  .kh-modal-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý đơn hàng - Hanami BookStore</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="app-body">
+
+  <aside class="sidebar">
+    <div class="brand">HANAMI ADMIN</div>
+    <a href="dashboard.html" class="menu-link">📊 Tổng quan hệ thống</a>
+    <a href="quanlydonhang.html" class="menu-link active">📦 Quản lý đơn hàng</a>
+    <a href="quanlykhachhang.html" class="menu-link">👥 Quản lý khách hàng</a>
+    <a href="quanlykho.html" class="menu-link">📚 Quản lý kho sách</a>
+    <a href="index.html" class="menu-link">🏠 Trang bán sách</a>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <strong>Quản lý đơn hàng trực tuyến</strong>
+      <div class="topbar-actions">
+        <span id="adminName" style="font-size: 13px; color: var(--muted);"></span>
+        <button type="button" class="btn-sm" id="btnOpenPass">🔑 Đổi mật khẩu</button>
+        <button type="button" class="btn-sm btn-logout" onclick="logoutAdmin()">Đăng xuất</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="kpi-grid">
+        <div class="card">
+          <div class="kpi-title">Tổng đơn hàng</div>
+          <div class="kpi-num" id="kpiTongDon">0</div>
+          <div style="margin-top: 6px; font-size: 12.5px; color: var(--muted);">Đơn hàng trên hệ thống</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Chờ xác nhận</div>
+          <div class="kpi-num" id="kpiChoXacNhan">0</div>
+          <div style="margin-top: 6px; font-size: 12.5px; color: var(--muted);">Đơn mới cần xử lý</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Đang giao</div>
+          <div class="kpi-num" id="kpiDangGiao">0</div>
+          <div style="margin-top: 6px; font-size: 12.5px; color: var(--muted);">Đơn đang vận chuyển</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Doanh thu hợp lệ</div>
+          <div class="kpi-num" id="kpiDoanhThuDon">0đ</div>
+          <div style="margin-top: 6px; font-size: 12.5px; color: var(--muted);">Hoàn thành: <strong id="kpiHoanThanh">0</strong> đơn</div>
+        </div>
+      </section>
+
+      <section style="display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px;">
+        <div class="card">
+          <div class="card-head">
+            <h3>📈 Biểu đồ đơn hàng 7 ngày gần nhất</h3>
+          </div>
+          <div style="position: relative; height: 240px;">
+            <canvas id="donHangChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>💳 Tỷ trọng phương thức thanh toán</h3>
+          </div>
+          <div style="position: relative; height: 195px;">
+            <canvas id="paymentPieChart"></canvas>
+          </div>
+          <div style="text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 10px;">
+            Chuyển khoản • COD • Ví điện tử
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>📋 Danh sách đơn hàng</h3>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+          <input type="text" id="timKiemDonHang" placeholder="Tìm theo mã đơn hoặc tên khách hàng..." style="flex: 1; min-width: 240px; height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px;">
+          <select id="locTrangThaiDon" style="height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff;">
+            <option value="tat-ca">Tất cả trạng thái</option>
+            <option value="Chờ xác nhận">Chờ xác nhận</option>
+            <option value="Đang giao">Đang giao</option>
+            <option value="Hoàn thành">Hoàn thành</option>
+            <option value="Đã hủy">Đã hủy</option>
+          </select>
+          <select id="locThanhToan" style="height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff;">
+            <option value="tat-ca">Tất cả thanh toán</option>
+            <option value="Chuyển khoản">Chuyển khoản</option>
+            <option value="COD">COD</option>
+            <option value="Ví MoMo">Ví MoMo</option>
+          </select>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Ngày đặt</th>
+                <th>Thanh toán</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th>Chi tiết</th>
+              </tr>
+            </thead>
+            <tbody id="tblDonHang"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-bg" id="modalChiTietDon">
+    <div class="modal-card" style="max-width: 660px;">
+      <div class="modal-top">
+        <h3 id="modalTitleDon">Chi tiết đơn hàng</h3>
+        <button type="button" class="close-x" id="btnDongChiTietDon">&times;</button>
+      </div>
+
+      <div id="noidungChiTietDon"></div>
+
+      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label for="selectTrangThaiModal" style="font-size: 13px; font-weight: 600;">Trạng thái đơn:</label>
+          <select id="selectTrangThaiModal" style="height: 36px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff;">
+            <option value="Chờ xác nhận">Chờ xác nhận</option>
+            <option value="Đang giao">Đang giao</option>
+            <option value="Hoàn thành">Hoàn thành</option>
+            <option value="Đã hủy">Đã hủy</option>
+          </select>
+        </div>
+        <button type="button" class="btn-primary" id="btnLuuTrangThaiDon" style="width: auto;">Lưu trạng thái</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="passModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3>Đổi mật khẩu Admin</h3>
+        <button type="button" class="close-x" id="btnClosePass">&times;</button>
+      </div>
+      <div id="passMsg" class="alert"></div>
+      <form id="passForm">
+        <div class="form-group"><label>Mật khẩu hiện tại</label><input type="password" id="oldPass" required></div>
+        <div class="form-group"><label>Mật khẩu mới</label><input type="password" id="newPass" required></div>
+        <div class="form-group"><label>Xác nhận mật khẩu mới</label><input type="password" id="confPass" required></div>
+        <button type="submit" class="btn-primary">Cập nhật mật khẩu</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="admin-auth.js"></script>
+  <script src="quanlydonhang.js"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý khách hàng - Hanami BookStore</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="app-body">
+
+  <aside class="sidebar">
+    <div class="brand">HANAMI ADMIN</div>
+    <a href="dashboard.html" class="menu-link">📊 Tổng quan hệ thống</a>
+    <a href="quanlydonhang.html" class="menu-link">📦 Quản lý đơn hàng</a>
+    <a href="quanlykhachhang.html" class="menu-link active">👥 Quản lý khách hàng</a>
+    <a href="quanlykho.html" class="menu-link">📚 Quản lý kho sách</a>
+    <a href="index.html" class="menu-link">🏠 Trang bán sách</a>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <strong>Quản lý độc giả thân thiết</strong>
+      <div class="topbar-actions">
+        <span id="adminName" style="font-size: 13px; color: var(--muted);"></span>
+        <button type="button" class="btn-sm" id="btnOpenPass">🔑 Đổi mật khẩu</button>
+        <button type="button" class="btn-sm btn-logout" onclick="logoutAdmin()">Đăng xuất</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="kpi-grid">
+        <div class="card">
+          <div class="kpi-title">Tổng hội viên</div>
+          <div class="kpi-num" id="kpiTongHoiVien">0</div>
+          <div style="margin-top: 6px; font-size: 12.5px; color: var(--muted);">Chi tiêu TB: <strong id="kpiLTV">0đ</strong></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Hội viên mới</div>
+          <div class="kpi-num" id="kpiHoiVienMoi">0</div>
+          <div style="margin-top: 6px; font-size: 12.5px; color: var(--muted);">Gia nhập tháng 12</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Hội viên Gold</div>
+          <div class="kpi-num" id="kpiHoiVienGold">0</div>
+          <div style="margin-top: 6px; font-size: 12.5px; color: var(--muted);">Tổng tích lũy: <strong id="kpiDoanhThuHoiVien">0đ</strong></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Khách hàng thân thiết</div>
+          <div class="kpi-num" id="kpiKhachThanThiet">0</div>
+          <div style="margin-top: 6px; font-size: 12.5px; color: var(--muted);">Tỷ lệ VIP: <strong id="kpiTyLeVIP">0%</strong></div>
+        </div>
+      </section>
+
+      <section style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px;">
+        <div class="card">
+          <div class="card-head">
+            <h3>🎖️ Bảng phân hạng & điều kiện chi tiêu</h3>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hạng thẻ</th>
+                  <th>Điều kiện chi tiêu</th>
+                  <th>Ưu đãi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge-rank" style="background:#f1f5f9;color:#334155;">Silver</span></td>
+                  <td>Dưới 2.000.000đ</td>
+                  <td>Giảm 2%</td>
+                </tr>
+                <tr>
+                  <td><span class="badge-rank" style="background:#fef3c7;color:#b45309;">Gold</span></td>
+                  <td>2.000.000đ – 5.000.000đ</td>
+                  <td>Giảm 5% &amp; freeship từ 300k</td>
+                </tr>
+                <tr>
+                  <td><span class="badge-rank" style="background:#1e293b;color:#fbbf24;">Diamond</span></td>
+                  <td>Trên 5.000.000đ</td>
+                  <td>Giảm 10% &amp; freeship mọi đơn</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>📊 Cơ cấu hạng thẻ</h3>
+          </div>
+          <div style="position: relative; height: 195px;">
+            <canvas id="rankPieChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>👥 Danh sách độc giả thân thiết</h3>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+          <input type="text" id="timKiemHoiVien" placeholder="Tìm theo tên, mã KH hoặc số điện thoại..." style="flex: 1; min-width: 240px; height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px;">
+          <select id="locHangThe" style="height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff;">
+            <option value="all">Tất cả hạng thẻ</option>
+            <option value="Silver">Silver</option>
+            <option value="Gold">Gold</option>
+            <option value="Diamond">Diamond</option>
+          </select>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã KH</th>
+                <th>Họ tên</th>
+                <th>Số điện thoại</th>
+                <th>Ngày tham gia</th>
+                <th>Tổng chi tiêu</th>
+                <th>Hạng thẻ</th>
+                <th>Chi tiết</th>
+              </tr>
+            </thead>
+            <tbody id="tblHoiVien"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-bg" id="modalChiTietHoiVien">
+    <div class="modal-card" style="max-width: 640px;">
+      <div class="modal-top">
+        <h3 id="modalTitleHoiVien">Chi tiết hội viên</h3>
+        <button type="button" class="close-x" id="btnDongChiTietHV">&times;</button>
+      </div>
+      <div id="noidungChiTietHV"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="passModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3>Đổi mật khẩu Admin</h3>
+        <button type="button" class="close-x" id="btnClosePass">&times;</button>
+      </div>
+      <div id="passMsg" class="alert"></div>
+      <form id="passForm">
+        <div class="form-group"><label>Mật khẩu hiện tại</label><input type="password" id="oldPass" required></div>
+        <div class="form-group"><label>Mật khẩu mới</label><input type="password" id="newPass" required></div>
+        <div class="form-group"><label>Xác nhận mật khẩu mới</label><input type="password" id="confPass" required></div>
+        <button type="submit" class="btn-primary">Cập nhật mật khẩu</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="admin-auth.js"></script>
+  <script src="quanlykhachhang.js"></script>
+</body>
+</html>
