@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài khoản của tôi</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="taikhoan.css">
+    <link rel="stylesheet" href="thongbao.css">
+    <link rel="stylesheet" href="yeuthich.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+</head>
+<body>
+
+    <div id="header_container"></div>
+
+
+    <main class="taikhoan-container" id="taikhoanPage" hidden>
+        <h1 class="taikhoan-title">Tài khoản của tôi</h1>
+        <p class="taikhoan-subtitle">Quản lý thông tin cá nhân, đơn hàng và quyền lợi thành viên</p>
+
+        <div class="taikhoan-layout">
+
+            <!-- THÔNG TIN NGƯỜI DÙNG -->
+            <section class="checkout-box" id="thongTinBox">
+                <h2><i class="fa-solid fa-user"></i> Thông tin người dùng</h2>
+
+                <div class="user-head">
+                    <div class="user-avatar" id="userAvatar">?</div>
+                    <div>
+                        <div class="user-name" id="userName">—</div>
+                        <div class="user-email" id="userEmail">—</div>
+                    </div>
+                </div>
+
+                <form id="formThongTin" novalidate>
+                    <label for="inpHoTen">Họ và tên</label>
+                    <input type="text" id="inpHoTen" name="hoTen" autocomplete="name">
+
+                    <label for="inpEmail">Email</label>
+                    <input type="email" id="inpEmail" name="email" autocomplete="email" readonly>
+
+                    <label for="inpSdt">Số điện thoại</label>
+                    <input type="tel" id="inpSdt" name="sdt" autocomplete="tel">
+
+                    <label for="inpDiaChi">Địa chỉ</label>
+                    <textarea id="inpDiaChi" name="diaChi" autocomplete="street-address"></textarea>
+
+                    <p class="tk-message" id="tkMessage" role="status"></p>
+
+                    <div class="tk-actions">
+                        <button type="submit" class="btn-order">Lưu thay đổi</button>
+                        <button type="button" class="btn-outline" id="btnDangXuat">
+                            <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- HẠNG THÀNH VIÊN -->
+            <section class="checkout-box" id="hangBox">
+                <h2><i class="fa-solid fa-medal"></i> Hạng thành viên</h2>
+
+                <div class="rank-card" id="rankCard">
+                    <div class="rank-icon" id="rankIcon"><i class="fa-solid fa-medal"></i></div>
+                    <div>
+                        <div class="rank-name" id="rankName">Silver</div>
+                        <div class="rank-spent">Tổng chi tiêu: <strong id="rankSpent">0đ</strong></div>
+                    </div>
+                </div>
+
+                <div class="rank-progress">
+                    <div class="rank-bar"><div class="rank-bar-fill" id="rankBarFill"></div></div>
+                    <p class="rank-hint" id="rankHint"></p>
+                </div>
+
+                <ul class="rank-list" id="rankList"></ul>
+            </section>
+
+            <!-- LỊCH SỬ MUA HÀNG -->
+            <section class="checkout-box order-history" id="lichSuBox">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử mua hàng</h2>
+                <div id="orderList"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script src="header_footer.js"></script>
+    <script src="thongbao.js"></script>
+
+    <script src="taikhoan.js"></script>
+</body>
+</html>

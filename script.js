@@ -428,7 +428,7 @@ document.addEventListener("DOMContentLoaded", function () {
             luuGioHang(gioHang);
             capNhatGioHang();
 
-            alert("Đã thêm sách vào giỏ hàng!");
+            
         });
 
     });
@@ -627,3 +627,19 @@ document.addEventListener("click", function(event) {
     capNhatGioHang();
 });
 })();
+/* Bấm icon hình người trên header*/
+document.addEventListener('click', function (e) {
+    const icon = e.target.closest('a[title="Tài khoản"], #nut-tai-khoan');
+    if (!icon) return;
+
+    let user = null;
+    try {
+        user = JSON.parse(localStorage.getItem('hanami_currentUser'));
+    } catch (err) {}
+
+    if (user) {
+        e.preventDefault();
+        e.stopImmediatePropagation();   // chặn code cũ đang mở popup đăng nhập
+        window.location.href = 'taikhoan.html';
+    }
+}, true);

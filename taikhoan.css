@@ -1,0 +1,444 @@
+/* ====== TRANG TÀI KHOẢN ======
+   Dùng cùng bảng màu với trang thanh toán:
+   nâu đậm #50362B | nâu cam #8B4A00 | nền card #FFFDF8 | viền #eadfce */
+
+.taikhoan-container {
+    width: 92%;
+    max-width: 1200px;
+    margin: 40px auto 60px;
+    color: #50362B;
+}
+
+.taikhoan-container[hidden] {
+    display: none;
+}
+
+.taikhoan-title {
+    text-align: center;
+    color: #8B4A00;
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.taikhoan-subtitle {
+    text-align: center;
+    color: #777;
+    margin-bottom: 35px;
+}
+
+.taikhoan-layout {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 25px;
+    align-items: start;
+}
+
+.taikhoan-layout .order-history {
+    grid-column: 1 / -1;
+}
+
+/* Card dùng lại kiểu của trang thanh toán (phòng khi trang này không nạp checkout.css) */
+.taikhoan-container .checkout-box {
+    background: #FFFDF8;
+    padding: 28px;
+    border-radius: 12px;
+    border: 1px solid #eadfce;
+    box-shadow: 0 3px 12px rgba(80, 54, 43, 0.08);
+}
+
+.taikhoan-container .checkout-box h2 {
+    color: #8B4A00;
+    font-size: 21px;
+    margin-bottom: 22px;
+}
+
+.taikhoan-container .checkout-box h2 i {
+    margin-right: 8px;
+}
+
+/* ---------- Thông tin người dùng ---------- */
+.user-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 18px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #eadfce;
+}
+
+.user-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #8B4A00;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.user-name {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.user-email {
+    color: #777;
+    font-size: 14px;
+    word-break: break-all;
+}
+
+#formThongTin > label {
+    display: block;
+    margin: 14px 0 7px;
+    font-weight: 600;
+}
+
+#formThongTin input,
+#formThongTin textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d8c7b3;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    font-family: inherit;
+    color: #50362B;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+#formThongTin input:focus,
+#formThongTin textarea:focus {
+    border-color: #8B4A00;
+}
+
+#formThongTin input[readonly] {
+    background: #f3eee8;
+    cursor: not-allowed;
+}
+
+#formThongTin textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.tk-message {
+    font-size: 13px;
+    margin: 12px 0 0;
+    min-height: 18px;
+}
+
+.tk-message.success { color: #278344; }
+.tk-message.error   { color: #c0392b; }
+
+.tk-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.taikhoan-container .btn-order {
+    flex: 1;
+    margin-top: 0;
+    padding: 14px;
+    border: none;
+    border-radius: 7px;
+    background: #8B4A00;
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.taikhoan-container .btn-order:hover {
+    background: #50362B;
+}
+
+.btn-outline {
+    padding: 14px 18px;
+    border: 1px solid #8B4A00;
+    border-radius: 7px;
+    background: #fff;
+    color: #8B4A00;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.btn-outline:hover {
+    background: #8B4A00;
+    color: #fff;
+}
+
+/* ---------- Hạng thành viên ---------- */
+.rank-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    border-radius: 10px;
+    background: #f8f3ea;
+    border: 1px dashed #b88954;
+}
+
+.rank-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    color: #fff;
+    background: #9aa0a6;
+    flex-shrink: 0;
+}
+
+.rank-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: #50362B;
+}
+
+.rank-spent {
+    color: #72533d;
+    font-size: 14px;
+    margin-top: 3px;
+}
+
+.rank-spent strong {
+    color: #b43c24;
+}
+
+/* màu theo hạng */
+.rank-silver  .rank-icon, .rank-dot.rank-silver  { background: #9aa0a6; }
+.rank-gold    .rank-icon, .rank-dot.rank-gold    { background: #d4a017; }
+.rank-diamond .rank-icon, .rank-dot.rank-diamond { background: #3b9fc4; }
+
+.rank-progress {
+    margin-top: 20px;
+}
+
+.rank-bar {
+    height: 10px;
+    background: #eadfce;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.rank-bar-fill {
+    height: 100%;
+    width: 0;
+    background: #8B4A00;
+    border-radius: 999px;
+    transition: width 0.6s ease;
+}
+
+.rank-hint {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #72533d;
+}
+
+.rank-list {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+}
+
+.rank-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-top: 1px solid #eadfce;
+    font-size: 14px;
+}
+
+.rank-list li.current {
+    font-weight: 700;
+    color: #8B4A00;
+}
+
+.rank-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.rank-list .rank-range {
+    margin-left: auto;
+    color: #777;
+    font-weight: 400;
+}
+
+/* ---------- Lịch sử mua hàng ---------- */
+.order-item {
+    border: 1px solid #eadfce;
+    border-radius: 10px;
+    background: #fff;
+    margin-bottom: 14px;
+    overflow: hidden;
+}
+
+.order-item:last-child {
+    margin-bottom: 0;
+}
+
+.order-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    padding: 14px 18px;
+    background: #f8f3ea;
+    border-bottom: 1px solid #eadfce;
+    font-size: 14px;
+}
+
+.order-code {
+    font-weight: 700;
+    color: #8B4A00;
+}
+
+.order-date {
+    color: #777;
+}
+
+.order-status {
+    margin-left: auto;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #eadfce;
+    color: #72533d;
+}
+
+.order-status.done    { background: #e3f3e7; color: #278344; }
+.order-status.pending { background: #fdf1d8; color: #9a6a00; }
+.order-status.cancel  { background: #fbe4e0; color: #c0392b; }
+
+.order-products {
+    padding: 4px 18px;
+}
+
+.order-product {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #eadfce;
+}
+
+.order-product:last-child {
+    border-bottom: none;
+}
+
+.order-product img {
+    width: 55px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 5px;
+    background: #f3eee8;
+}
+
+.order-product-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.order-product-info h3 {
+    font-size: 15px;
+    margin: 0 0 6px;
+}
+
+.order-product-info .quantity {
+    color: #777;
+    font-size: 13px;
+}
+
+.order-product-price {
+    color: #8B4A00;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.order-foot {
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 10px;
+    padding: 14px 18px;
+    border-top: 1px solid #d8c7b3;
+}
+
+.order-foot strong {
+    color: #b43c24;
+    font-size: 19px;
+}
+
+.empty-orders {
+    padding: 25px 0;
+    text-align: center;
+    color: #777;
+}
+
+.empty-orders a {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 11px 22px;
+    background: #8B4A00;
+    color: #fff;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.empty-orders a:hover {
+    background: #50362B;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 768px) {
+    .taikhoan-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .taikhoan-container {
+        width: 94%;
+    }
+
+    .taikhoan-container .checkout-box {
+        padding: 20px;
+    }
+
+    .taikhoan-title {
+        font-size: 24px;
+    }
+
+    .tk-actions {
+        flex-direction: column;
+    }
+
+    .order-status {
+        margin-left: 0;
+    }
+
+    .order-product {
+        flex-wrap: wrap;
+    }
+
+    .order-product-price {
+        width: 100%;
+        text-align: right;
+    }
+}
