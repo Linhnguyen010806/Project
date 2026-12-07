@@ -1,336 +1,310 @@
-/* ===== khuyenmai.js — Trang Khuyến mãi Hanami =====
-   1. Đồng hồ đếm ngược Ngày : Giờ : Phút : Giây tới hạn chót ghi ở data-deadline của .countdown-wireframe-box
-   2. Lưu voucher + Ví voucher (khoá "hanamiVouchers")  -> báo ở chuông thông báo (hanami.voucherSaved)
-   3. Danh mục deal hot: lọc theo thể loại, sắp xếp theo giá, nút "Xem thêm" (không chuyển trang)
-   4. Thêm vào giỏ hàng -> giỏ hàng chung khoá "gioHang": [{id, ten, gia, anh, soLuong}] (cùng định dạng yeuthich.js / chitiet.js,
-      nên giỏ hàng, thanh toán và popup giỏ ở header đều thấy) -> thongbao.js tự báo ở chuông
-   5. Đăng ký nhận voucher thành viên mới -> báo ở chuông thông báo (hanami.voucherRegistered)
+document.addEventListener("DOMContentLoaded", function () {
+    const VOUCHER_KEY = "hanamiVouchers";
+    const CART_KEY = "gioHang";
+    const PAGE_SIZE = 6;
 
-   Muốn thêm sách giảm giá: chép 1 khối <div class="san-pham promo-product" data-genre=".." data-price=".." data-order="..">
-   trong khuyenmai.html, file này tự nhận diện thể loại, số lượng và phân trang. */
-(function () {
-    "use strict";
-
-    const $ = (s, r) => (r || document).querySelector(s);
-    const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-    const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-    const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    // thongbao.js nạp sau file này nên chỉ gọi khi người dùng bấm (lúc đó window.hanami đã có)
-    const notify = (fn, arg) => { if (window.hanami && typeof window.hanami[fn] === "function") window.hanami[fn](arg); };
-
-    // Phòng khi script.js chưa định nghĩa goToDetail (thẻ sản phẩm gọi hàm này khi bấm)
-    if (typeof window.goToDetail !== "function") window.goToDetail = (id) => { location.href = "chitietsp.html?id=" + encodeURIComponent(id); };
-
-    /* =====================================================
-       1. ĐỒNG HỒ ĐẾM NGƯỢC
-       ===================================================== */
-    (function countdown() {
-        const box = $(".countdown-wireframe-box"), face = $(".timer-display");
-        const els = { days: $("#days"), hours: $("#hours"), minutes: $("#minutes"), seconds: $("#seconds") };
-        if (!box || !face || !els.days || !els.hours || !els.minutes || !els.seconds) return;
-
-        const FALLBACK = "2026-12-12T23:59:59+07:00";   // 23:59:59 ngày 12/12/2026 (giờ Việt Nam)
-        let end = new Date(box.dataset.deadline || FALLBACK).getTime();
-        if (isNaN(end)) end = new Date(FALLBACK).getTime();
-
-        const pad = (n) => String(n).padStart(2, "0");
-        const units = {};
-
-        // Mỗi ô gồm: nửa trên, nửa dưới và 1 "lá" lật (mặt trước = nửa trên số cũ, mặt sau = nửa dưới số mới)
-        Object.keys(els).forEach((k) => {
-            const el = els[k];
-            el.setAttribute("aria-hidden", "true");   // số đã được đọc qua aria-label của .timer-display
-            el.innerHTML =
-                '<span class="fl-half fl-top"><i>00</i></span>' +
-                '<span class="fl-half fl-bot"><i>00</i></span>' +
-                '<span class="fl-leaf">' +
-                '<span class="fl-face fl-front"><i>00</i></span>' +
-                '<span class="fl-face fl-back"><i>00</i></span>' +
-                "</span>";
-            units[k] = {
-                v: undefined, t: 0,
-                leaf: $(".fl-leaf", el),
-                top: $(".fl-top i", el), bot: $(".fl-bot i", el),
-                front: $(".fl-front i", el), back: $(".fl-back i", el)
-            };
-        });
-
-        const setAll = (u, v) => { u.top.textContent = u.bot.textContent = u.front.textContent = u.back.textContent = v; };
-        function finish(u) { setAll(u, u.v); u.leaf.classList.remove("go"); }
-
-        function set(u, v) {
-            if (u.v === v) return;
-            const old = u.v;
-            u.v = v;
-            if (old === undefined || reduceMotion() || document.hidden) { clearTimeout(u.t); setAll(u, v); u.leaf.classList.remove("go"); return; }
-            u.top.textContent = v;        // nửa trên số mới nằm sẵn dưới lá đang lật
-            u.front.textContent = old;    // lá lật đang mang nửa trên số cũ
-            u.back.textContent = v;       // mặt sau của lá là nửa dưới số mới
-            u.leaf.classList.remove("go");
-            void u.leaf.offsetWidth;      // khởi động lại hiệu ứng
-            u.leaf.classList.add("go");
-            clearTimeout(u.t);
-            u.t = setTimeout(() => finish(u), 640);
-        }
-
-        let timer = 0, lastLabel = "";
-        function tick() {
-            clearTimeout(timer);
-            const left = Math.max(0, end - Date.now()), s = Math.floor(left / 1000);
-            const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-            set(units.days, pad(d));
-            set(units.hours, pad(h));
-            set(units.minutes, pad(m));
-            set(units.seconds, pad(sec));
-
-            const label = "Còn " + d + " ngày " + h + " giờ " + m + " phút";
-            if (label !== lastLabel) { lastLabel = label; face.setAttribute("aria-label", label); }
-
-            if (!left) {
-                const sub = $(".countdown-sub", box);
-                if (sub) sub.textContent = "Flash sale 12.12 đã kết thúc. Hẹn bạn ở đợt ưu đãi tiếp theo!";
-                return;
-            }
-            timer = setTimeout(tick, 1000 - (Date.now() % 1000) + 15);   // gõ nhịp đúng đầu mỗi giây
-        }
-        document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
-        tick();
-    })();
-
-    /* =====================================================
-       2. VOUCHER + VÍ VOUCHER
-       ===================================================== */
-    const VK = "hanamiVouchers";
-    const VOUCHERS = {
+    const VOUCHER_INFO = {
         HANAMI20K: "Giảm 20K cho đơn từ 150.000đ",
         HANAMIFS: "Freeship tối đa 30K cho đơn từ 200K",
         HANAMI50: "Giảm 50% cho đơn hàng đầu tiên",
         HANAMI100K: "Giảm 100.000đ cho đơn đầu từ 499.000đ"
     };
-    const wallet = $("#savedVouchers"), clearBtn = $("#clearVouchers");
-    const getSaved = () => { const v = read(VK, []); return Array.isArray(v) ? v.filter((c) => typeof c === "string") : []; };
+
+    const chuanHoaMa = (code) => String(code || "").replace(/\s+/g, "").toUpperCase();
+    const docJSON = (key, fallback) => {
+        try {
+            const val = JSON.parse(localStorage.getItem(key));
+            return val ?? fallback;
+        } catch (e) {
+            return fallback;
+        }
+    };
+    const ghiJSON = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+    const notify = (fn, arg) => {
+        if (window.hanami && typeof window.hanami[fn] === "function") {
+            window.hanami[fn](arg);
+        }
+    };
+
+    if (typeof window.goToDetail !== "function") {
+        window.goToDetail = (id) => {
+            location.href = "chitietsp.html?id=" + encodeURIComponent(id);
+        };
+    }
+
+    // 1. Đồng hồ đếm ngược
+    const countdownBox = document.querySelector(".countdown-wireframe-box");
+    const dEl = document.getElementById("days");
+    const hEl = document.getElementById("hours");
+    const mEl = document.getElementById("minutes");
+    const sEl = document.getElementById("seconds");
+
+    if (countdownBox && dEl && hEl && mEl && sEl) {
+        const endTime = new Date(countdownBox.dataset.deadline || "2026-12-12T23:59:59+07:00").getTime();
+        const pad2 = (n) => String(n).padStart(2, "0");
+
+        function updateTimer() {
+            const diff = Math.max(0, endTime - Date.now());
+            const totalSec = Math.floor(diff / 1000);
+            dEl.textContent = pad2(Math.floor(totalSec / 86400));
+            hEl.textContent = pad2(Math.floor((totalSec % 86400) / 3600));
+            mEl.textContent = pad2(Math.floor((totalSec % 3600) / 60));
+            sEl.textContent = pad2(totalSec % 60);
+        }
+
+        updateTimer();
+        setInterval(updateTimer, 1000);
+    }
+
+    // 1b. Pháo giấy rơi 2 lần lúc mở trang rồi dừng hẳn
+    const cfCanvas = document.getElementById("flashSaleConfetti");
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (cfCanvas && countdownBox && !reduceMotion) {
+        const ctx = cfCanvas.getContext("2d");
+        const colors = ["#d4708a", "#f3c677", "#e69a52", "#9a5700", "#e88b9c"];
+        const pieces = [];
+        let width = 0;
+        let height = 0;
+        let animId = 0;
+
+        function resizeCf() {
+            const rect = countdownBox.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = Math.max(1, Math.floor(rect.width));
+            height = Math.max(1, Math.floor(rect.height));
+            cfCanvas.width = width * dpr;
+            cfCanvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function addConfettiBatch(count) {
+            for (let i = 0; i < count; i++) {
+                pieces.push({
+                    x: Math.random() * width,
+                    y: -12 - Math.random() * 40,
+                    w: 6 + Math.random() * 5,
+                    h: 4 + Math.random() * 4,
+                    vx: (Math.random() - 0.5) * 1.4,
+                    vy: 1.4 + Math.random() * 1.8,
+                    angle: Math.random() * Math.PI * 2,
+                    spin: (Math.random() - 0.5) * 0.14,
+                    alpha: 1,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+        }
+
+        function drawConfetti() {
+            ctx.clearRect(0, 0, width, height);
+
+            for (let i = pieces.length - 1; i >= 0; i--) {
+                const p = pieces[i];
+                p.x += p.vx + Math.sin(p.angle) * 0.35;
+                p.y += p.vy;
+                p.angle += p.spin;
+
+                if (p.y > height * 0.72) {
+                    p.alpha -= 0.04;
+                }
+
+                if (p.y > height + 16 || p.alpha <= 0) {
+                    pieces.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            }
+
+            if (pieces.length > 0) {
+                animId = requestAnimationFrame(drawConfetti);
+            } else {
+                ctx.clearRect(0, 0, width, height);
+            }
+        }
+
+        resizeCf();
+        window.addEventListener("resize", resizeCf);
+
+        addConfettiBatch(26);
+        animId = requestAnimationFrame(drawConfetti);
+
+        setTimeout(() => {
+            addConfettiBatch(24);
+            cancelAnimationFrame(animId);
+            animId = requestAnimationFrame(drawConfetti);
+        }, 650);
+    }
+
+    // 2. Ví voucher
+    const walletEl = document.getElementById("savedVouchers");
+    const clearBtn = document.getElementById("clearVouchers");
+
+    function getSavedVouchers() {
+        const list = docJSON(VOUCHER_KEY, []);
+        return Array.isArray(list) ? list.map(chuanHoaMa).filter(Boolean) : [];
+    }
 
     function renderWallet() {
-        const saved = getSaved();
-        if (wallet) {
-            wallet.innerHTML = saved.length
-                ? '<div class="saved-voucher-list">' + saved.map((c) =>
-                    '<button type="button" class="saved-voucher" data-copy="' + esc(c) + '" title="Bấm để sao chép mã">' + esc(c) +
-                    "<span>" + esc(VOUCHERS[c] || "Voucher Hanami") + "</span></button>").join("") + "</div>"
-                : '<p class="empty-message">Bạn chưa lưu voucher nào.</p>';
+        const saved = getSavedVouchers();
+        if (walletEl) {
+            walletEl.innerHTML = saved.length
+                ? `<div class="saved-voucher-list">${saved.map(code =>
+                    `<button type="button" class="saved-voucher" data-copy="${code}" title="Bấm để sao chép mã">${code}<span>${VOUCHER_INFO[code] || "Voucher Hanami"}</span></button>`
+                ).join("")}</div>`
+                : `<p class="empty-message">Bạn chưa lưu voucher nào.</p>`;
         }
-        if (clearBtn) clearBtn.hidden = !saved.length;
-        $$(".get-voucher").forEach((b) => {
-            const on = saved.indexOf(b.dataset.code) !== -1;
-            b.disabled = on;
-            b.innerHTML = on ? '<i class="fas fa-check"></i> Đã lưu' : "Lưu mã";
+        if (clearBtn) clearBtn.hidden = saved.length === 0;
+
+        document.querySelectorAll(".get-voucher").forEach(btn => {
+            const code = chuanHoaMa(btn.dataset.code);
+            btn.dataset.code = code;
+            const isSaved = saved.includes(code);
+            btn.disabled = isSaved;
+            btn.innerHTML = isSaved ? '<i class="fas fa-check"></i> Đã lưu' : "Lưu mã";
         });
     }
 
-    function saveVoucher(code) {
-        if (!code) return;
-        const saved = getSaved();
-        if (saved.indexOf(code) !== -1) return;
-        saved.push(code);
-        write(VK, saved);
-        renderWallet();
-        notify("voucherSaved", code);     // chuông thông báo: "Bạn đã lưu voucher ..."
-    }
+    document.addEventListener("click", function (e) {
+        const saveBtn = e.target.closest(".get-voucher");
+        if (saveBtn && !saveBtn.disabled) {
+            const code = chuanHoaMa(saveBtn.dataset.code);
+            const saved = getSavedVouchers();
+            if (code && !saved.includes(code)) {
+                saved.push(code);
+                ghiJSON(VOUCHER_KEY, saved);
+                renderWallet();
+                notify("voucherSaved", code);
+            }
+            return;
+        }
 
-    function copyText(text) {
-        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
-        return new Promise((ok, no) => {
-            const t = document.createElement("textarea");
-            t.value = text;
-            t.setAttribute("readonly", "");
-            t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
-            document.body.appendChild(t);
-            t.select();
-            try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(e); }
-            t.remove();
-        });
-    }
-    function flashLabel(el, text) {
-        if (el.dataset.busy) return;
-        el.dataset.busy = "1";
-        const old = el.innerHTML;
-        el.textContent = text;
-        setTimeout(() => { el.innerHTML = old; delete el.dataset.busy; }, 1400);
-    }
+        const copyBtn = e.target.closest(".saved-voucher");
+        if (copyBtn) {
+            const code = chuanHoaMa(copyBtn.dataset.copy);
+            navigator.clipboard?.writeText(code).catch(() => {});
+            const oldText = copyBtn.innerHTML;
+            copyBtn.textContent = "Đã sao chép " + code;
+            setTimeout(() => { copyBtn.innerHTML = oldText; }, 1200);
+            return;
+        }
 
-    document.addEventListener("click", (e) => {
-        const get = e.target.closest(".get-voucher"), copy = e.target.closest(".saved-voucher"), clear = e.target.closest("#clearVouchers");
-        if (get && !get.disabled) saveVoucher(get.dataset.code);
-        else if (copy) copyText(copy.dataset.copy).then(() => flashLabel(copy, "Đã sao chép " + copy.dataset.copy), () => {});
-        else if (clear) { write(VK, []); renderWallet(); }
+        if (e.target.closest("#clearVouchers")) {
+            ghiJSON(VOUCHER_KEY, []);
+            renderWallet();
+        }
     });
 
-    /* =====================================================
-       3. DANH MỤC DEAL HOT: lọc thể loại + sắp xếp + Xem thêm
-       ===================================================== */
-    const grid = $("#productGrid");
-    if (grid) {
-        const PAGE = 6;                                   // mỗi lần hiện thêm 6 cuốn
-        const items = $$(".promo-product", grid);
-        const sortSel = $("#sortProducts"), more = $("#moreDeals"), empty = $("#emptyMessage"), tabs = $$(".tab-btn");
-        let cat = "all", sort = "featured", shown = PAGE;
-
-        items.forEach((el, i) => { el._i = i; });
-        const orderOf = (el) => { const n = Number(el.dataset.order); return isNaN(n) ? el._i : n; };
-        const priceOf = (el) => Number(el.dataset.price) || 0;
-
-        // Nhận diện thể loại từ chính các thẻ sách và ghi số cuốn lên từng tab
-        tabs.forEach((t) => {
-            const c = t.dataset.category;
-            const n = c === "all" ? items.length : items.filter((el) => el.dataset.genre === c).length;
-            if (!$(".tab-count", t)) t.insertAdjacentHTML("beforeend", ' <span class="tab-count">(' + n + ")</span>");
-            t.setAttribute("aria-pressed", t.classList.contains("active") ? "true" : "false");
-        });
-
-        const cmp = {
-            featured: (a, b) => orderOf(a) - orderOf(b),
-            low: (a, b) => priceOf(a) - priceOf(b) || orderOf(a) - orderOf(b),
-            high: (a, b) => priceOf(b) - priceOf(a) || orderOf(a) - orderOf(b)
-        };
-
-        function render(from) {
-            const list = items.slice().sort(cmp[sort] || cmp.featured);
-            list.forEach((el) => grid.appendChild(el));   // sắp lại thứ tự thật trong DOM
-            const match = list.filter((el) => cat === "all" || el.dataset.genre === cat);
-
-            items.forEach((el) => { el.hidden = true; el.classList.remove("reveal"); });
-            match.forEach((el, i) => {
-                el.hidden = i >= shown;
-                if (typeof from === "number" && i >= from && i < shown && !reduceMotion()) {
-                    el.style.setProperty("--i", i - from);
-                    el.classList.add("reveal");
-                    el.addEventListener("animationend", () => el.classList.remove("reveal"), { once: true });
-                }
-            });
-
-            if (empty) empty.hidden = match.length > 0;
-            if (more) {
-                const wrap = more.parentElement;
-                wrap.hidden = match.length <= PAGE;
-                const left = match.length - shown;
-                more.textContent = left > 0 ? "Xem thêm " + Math.min(PAGE, left) + " cuốn đang giảm giá" : "Thu gọn";
-            }
-            return match.length;
-        }
-
-        tabs.forEach((t) => t.addEventListener("click", () => {
-            cat = t.dataset.category || "all";
-            shown = PAGE;
-            tabs.forEach((x) => { const on = x === t; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
-            render();
-        }));
-
-        if (sortSel) sortSel.addEventListener("change", () => { sort = sortSel.value; render(); });
-
-        if (more) more.addEventListener("click", () => {
-            const total = items.filter((el) => cat === "all" || el.dataset.genre === cat).length;
-            if (shown < total) {
-                const from = shown;
-                shown = Math.min(total, shown + PAGE);
-                render(from);
-            } else {
-                shown = PAGE;
-                render();
-                const box = $("#sach-khuyen-mai");
-                if (box) box.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
-            }
-        });
-
-        /* ---------- 4. Thêm vào giỏ hàng ---------- */
-        // Bắt ở pha capture để nút không kích hoạt onclick="goToDetail()" của thẻ sách
-        grid.addEventListener("click", (e) => {
-            const btn = e.target.closest(".add-cart");
-            if (!btn) return;
-            e.stopPropagation();
-            const id = btn.dataset.cart;
-            if (!id) return;
-            // Lấy tên, giá, ảnh ngay từ thẻ sách đang bấm để giỏ hàng / thanh toán hiển thị đủ thông tin
-            const card = btn.closest(".promo-product");
-            const nameEl = card && $("h3 a", card), imgEl = card && $(".khung-anh img", card);
-            const info = {
-                id: id,
-                ten: nameEl ? nameEl.textContent.trim() : (imgEl && imgEl.alt) || "Sách Hanami",
-                gia: card ? Number(card.dataset.price) || 0 : 0,
-                anh: imgEl ? imgEl.getAttribute("src") || "" : ""
-            };
-            const cart = read("gioHang", []);
-            const list = Array.isArray(cart) ? cart : [];
-            const it = list.find((c) => c && c.id === id);
-            if (it) {
-                it.soLuong = (Number(it.soLuong ?? it.qty ?? it.quantity) || 1) + 1;
-                if (!it.ten) it.ten = info.ten;
-                if (!it.gia) it.gia = info.gia;
-                if (!it.anh) it.anh = info.anh;
-            } else list.push({ id: info.id, ten: info.ten, gia: info.gia, anh: info.anh, soLuong: 1 });
-            write("gioHang", list);           // thongbao.js tự nhận ra và báo "Đã thêm vào giỏ hàng"
-            window.dispatchEvent(new Event("gioHangUpdated"));   // để popup giỏ hàng ở header cập nhật ngay
-
-            if (btn.dataset.busy) return;
-            btn.dataset.busy = "1";
-            const old = btn.innerHTML;
-            btn.classList.add("added");
-            btn.innerHTML = 'Đã thêm vào giỏ <i class="fas fa-check"></i>';
-            setTimeout(() => { btn.classList.remove("added"); btn.innerHTML = old; delete btn.dataset.busy; }, 1400);
-        }, true);
-
-        render();
-    }
-
-    /* =====================================================
-       5. ĐĂNG KÝ NHẬN VOUCHER THÀNH VIÊN MỚI
-       ===================================================== */
-    const form = $("#subscriberForm");
-    if (form) {
-        const F = { name: $("#wvName"), phone: $("#wvPhone"), email: $("#wvEmail"), agree: $("#wvAgree") };
-        const done = $("#wvDone"), steps = $$(".wv-steps li");
-
-        function setErr(id, msg) {
-            const out = $('.wv-err[data-for="' + id + '"]'), input = document.getElementById(id);
-            if (out) out.textContent = msg || "";
-            if (input) input.setAttribute("aria-invalid", msg ? "true" : "false");
-        }
-        const rules = {
-            wvName: () => (F.name.value.trim().length >= 2 ? "" : "Vui lòng nhập họ và tên của bạn."),
-            wvPhone: () => (/^(0|\+?84)[35789]\d{8}$/.test(F.phone.value.replace(/[\s.\-]/g, "")) ? "" : "Số điện thoại chưa đúng. Ví dụ: 0912345678."),
-            wvEmail: () => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(F.email.value.trim()) ? "" : "Email chưa đúng. Ví dụ: ban@email.com."),
-            wvAgree: () => (F.agree.checked ? "" : "Bạn cần đồng ý với điều khoản để nhận voucher.")
-        };
-
-        form.addEventListener("input", (e) => { if (e.target.id && rules[e.target.id]) setErr(e.target.id, ""); });
-        form.addEventListener("change", (e) => { if (e.target.id === "wvAgree") setErr("wvAgree", ""); });
-
-        form.addEventListener("submit", (e) => {
-            e.preventDefault();
-            let firstBad = null;
-            Object.keys(rules).forEach((id) => {
-                const msg = rules[id]();
-                setErr(id, msg);
-                if (msg && !firstBad) firstBad = document.getElementById(id);
-            });
-            if (firstBad) { firstBad.focus(); return; }
-
-            write("hanamiSubscriber", { name: F.name.value.trim(), phone: F.phone.value.trim(), email: F.email.value.trim(), ts: Date.now() });
-
-            const saved = getSaved();
-            if (saved.indexOf("HANAMI100K") === -1) { saved.push("HANAMI100K"); write(VK, saved); }
-            renderWallet();
-
-            form.hidden = true;
-            if (done) done.hidden = false;
-            steps.forEach((li, i) => li.classList.toggle("on", i < 2));    // Đăng ký -> Nhận mã
-            notify("voucherRegistered", "Mã HANAMI100K đã vào ví voucher của bạn. Dùng cho đơn hàng đầu tiên từ 499.000đ nhé.");
-        });
-
-        const copyBtn = $("#wvCopy");
-        if (copyBtn) copyBtn.addEventListener("click", () => copyText("HANAMI100K").then(() => flashLabel(copyBtn, "Đã sao chép"), () => {}));
-    }
-
     renderWallet();
-})();
+
+    // 3. Lọc, sắp xếp & xem thêm sách deal hot
+    const grid = document.getElementById("productGrid");
+    if (!grid) return;
+
+    const products = Array.from(grid.querySelectorAll(".promo-product"));
+    const tabs = Array.from(document.querySelectorAll(".tab-btn"));
+    const sortSelect = document.getElementById("sortProducts");
+    const moreBtn = document.getElementById("moreDeals");
+    const emptyMsg = document.getElementById("emptyMessage");
+
+    let currentCat = "all";
+    let currentSort = "featured";
+    let shownCount = PAGE_SIZE;
+
+    tabs.forEach(tab => {
+        const cat = tab.dataset.category;
+        const count = cat === "all"
+            ? products.length
+            : products.filter(p => p.dataset.genre === cat).length;
+        tab.insertAdjacentHTML("beforeend", ` <span class="tab-count">(${count})</span>`);
+    });
+
+    function renderProducts() {
+        const sorted = products.slice().sort((a, b) => {
+            const priceA = Number(a.dataset.price) || 0;
+            const priceB = Number(b.dataset.price) || 0;
+            const orderA = Number(a.dataset.order) || 0;
+            const orderB = Number(b.dataset.order) || 0;
+            if (currentSort === "low") return priceA - priceB || orderA - orderB;
+            if (currentSort === "high") return priceB - priceA || orderA - orderB;
+            return orderA - orderB;
+        });
+
+        sorted.forEach(item => grid.appendChild(item));
+
+        const matched = sorted.filter(item => currentCat === "all" || item.dataset.genre === currentCat);
+        products.forEach(item => { item.hidden = true; });
+        matched.slice(0, shownCount).forEach(item => { item.hidden = false; });
+
+        if (emptyMsg) emptyMsg.hidden = matched.length > 0;
+        if (moreBtn) {
+            moreBtn.parentElement.hidden = matched.length <= PAGE_SIZE;
+            const left = matched.length - shownCount;
+            moreBtn.textContent = left > 0 ? `Xem thêm ${Math.min(PAGE_SIZE, left)} cuốn` : "Thu gọn";
+        }
+    }
+
+    tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+            currentCat = tab.dataset.category || "all";
+            shownCount = PAGE_SIZE;
+            tabs.forEach(t => t.classList.toggle("active", t === tab));
+            renderProducts();
+        });
+    });
+
+    sortSelect?.addEventListener("change", () => {
+        currentSort = sortSelect.value;
+        renderProducts();
+    });
+
+    moreBtn?.addEventListener("click", () => {
+        const total = products.filter(p => currentCat === "all" || p.dataset.genre === currentCat).length;
+        shownCount = shownCount < total ? Math.min(total, shownCount + PAGE_SIZE) : PAGE_SIZE;
+        renderProducts();
+    });
+
+    // 4. Thêm vào giỏ hàng
+    grid.addEventListener("click", function (e) {
+        const addBtn = e.target.closest(".add-cart");
+        if (!addBtn) return;
+        e.stopPropagation();
+
+        const card = addBtn.closest(".promo-product");
+        const id = addBtn.dataset.cart;
+        if (!card || !id) return;
+
+        const nameEl = card.querySelector("h3 a");
+        const imgEl = card.querySelector(".khung-anh img");
+        const name = nameEl ? nameEl.textContent.trim() : "Sách Hanami";
+        const price = Number(card.dataset.price) || 0;
+        const img = imgEl ? imgEl.getAttribute("src") || "" : "";
+
+        const cart = docJSON(CART_KEY, []);
+        const found = cart.find(item => item && item.id === id);
+        if (found) {
+            found.soLuong = (Number(found.soLuong) || 1) + 1;
+        } else {
+            cart.push({ id, ten: name, gia: price, anh: img, soLuong: 1 });
+        }
+
+        ghiJSON(CART_KEY, cart);
+        window.dispatchEvent(new Event("gioHangUpdated"));
+
+        const oldHtml = addBtn.innerHTML;
+        addBtn.classList.add("added");
+        addBtn.innerHTML = 'Đã thêm vào giỏ <i class="fas fa-check"></i>';
+        setTimeout(() => {
+            addBtn.classList.remove("added");
+            addBtn.innerHTML = oldHtml;
+        }, 1200);
+    }, true);
+
+    renderProducts();
+});
