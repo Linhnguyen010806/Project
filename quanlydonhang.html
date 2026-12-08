@@ -31,21 +31,21 @@
     <main class="content">
       <section class="kpi-grid">
         <div class="card">
-          <div class="kpi-title">Tổng đơn hàng</div>
+          <div class="kpi-title">Đơn đã xử lý</div>
           <div class="kpi-num" id="kpiTongDon">0</div>
-          <div style="margin-top: 6px; font-size: 12.5px; color: var(--muted);">Đơn hàng trên hệ thống</div>
-        </div>
-
-        <div class="card">
-          <div class="kpi-title">Chờ xác nhận</div>
-          <div class="kpi-num" id="kpiChoXacNhan">0</div>
-          <div style="margin-top: 6px; font-size: 12.5px; color: var(--muted);">Đơn mới cần xử lý</div>
+          <div style="margin-top: 6px; font-size: 12.5px; color: var(--muted);">Chờ duyệt ở Dashboard: <strong id="kpiChoXacNhan">0</strong></div>
         </div>
 
         <div class="card">
           <div class="kpi-title">Đang giao</div>
           <div class="kpi-num" id="kpiDangGiao">0</div>
           <div style="margin-top: 6px; font-size: 12.5px; color: var(--muted);">Đơn đang vận chuyển</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Đã hủy / Từ chối</div>
+          <div class="kpi-num" id="kpiDaHuy">0</div>
+          <div style="margin-top: 6px; font-size: 12.5px; color: var(--muted);">Đơn không hợp lệ / từ chối</div>
         </div>
 
         <div class="card">
@@ -73,21 +73,20 @@
             <canvas id="paymentPieChart"></canvas>
           </div>
           <div style="text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 10px;">
-            Chuyển khoản • COD • Ví điện tử
+            Chuyển khoản • COD
           </div>
         </div>
       </section>
 
       <section class="card">
         <div class="card-head">
-          <h3>📋 Danh sách đơn hàng</h3>
+          <h3>📋 Danh sách đơn hàng đã tiếp nhận</h3>
         </div>
 
         <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
-          <input type="text" id="timKiemDonHang" placeholder="Tìm theo mã đơn hoặc tên khách hàng..." style="flex: 1; min-width: 240px; height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px;">
+          <input type="text" id="timKiemDonHang" placeholder="Tìm theo mã đơn (DH...) hoặc tên khách hàng..." style="flex: 1; min-width: 240px; height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px;">
           <select id="locTrangThaiDon" style="height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff;">
             <option value="tat-ca">Tất cả trạng thái</option>
-            <option value="Chờ xác nhận">Chờ xác nhận</option>
             <option value="Đang giao">Đang giao</option>
             <option value="Hoàn thành">Hoàn thành</option>
             <option value="Đã hủy">Đã hủy</option>
@@ -96,7 +95,6 @@
             <option value="tat-ca">Tất cả thanh toán</option>
             <option value="Chuyển khoản">Chuyển khoản</option>
             <option value="COD">COD</option>
-            <option value="Ví MoMo">Ví MoMo</option>
           </select>
         </div>
 
@@ -133,7 +131,6 @@
         <div style="display: flex; align-items: center; gap: 8px;">
           <label for="selectTrangThaiModal" style="font-size: 13px; font-weight: 600;">Trạng thái đơn:</label>
           <select id="selectTrangThaiModal" style="height: 36px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff;">
-            <option value="Chờ xác nhận">Chờ xác nhận</option>
             <option value="Đang giao">Đang giao</option>
             <option value="Hoàn thành">Hoàn thành</option>
             <option value="Đã hủy">Đã hủy</option>

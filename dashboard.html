@@ -9,30 +9,18 @@
 </head>
 <body class="app-body">
 
-  <!-- Thanh menu trái -->
-    <aside class="sidebar">
-        <div class="brand">HANAMI ADMIN</div>
+  <aside class="sidebar">
+    <div class="brand">HANAMI ADMIN</div>
+    <a href="dashboard.html" class="menu-link active">📊 Tổng quan hệ thống</a>
+    <a href="quanlydonhang.html" class="menu-link">📦 Quản lý đơn hàng</a>
+    <a href="quanlykhachhang.html" class="menu-link">👥 Quản lý khách hàng</a>
+    <a href="quanlykho.html" class="menu-link">📚 Quản lý kho sách</a>
+    <a href="index.html" class="menu-link">🏠 Trang bán sách</a>
+  </aside>
 
-        <a href="dashboard.html" class="menu-link active">
-            📊 Tổng quan hệ thống
-        </a>
-        <a href="quanlydonhang.html" class="menu-link">📦 Quản lý đơn hàng</a>
-
-        <a href="quanlykhachhang.html" class="menu-link">👥 Quản lý khách hàng</a>
-
-        <a href="quanlykho.html" class="menu-link">
-            📚 Quản lý kho sách
-        </a>
-
-        <a href="index.html" class="menu-link">
-            🏠 Trang bán sách
-        </a>
-    </aside>
-
-  <!-- Khu vực nội dung chính -->
   <div class="main-area">
     <header class="topbar">
-      <strong>Tổng quan doanh thu & hệ thống</strong>
+      <strong>Tổng quan doanh thu &amp; hệ thống</strong>
       <div class="topbar-actions">
         <span id="adminName" style="font-size: 13px; color: #64748b;"></span>
         <button type="button" class="btn-sm" id="btnOpenPass">🔑 Đổi mật khẩu</button>
@@ -41,7 +29,6 @@
     </header>
 
     <main class="content">
-      <!-- 4 thẻ thống kê -->
       <section class="kpi-grid">
         <div class="card">
           <div class="kpi-title">Tổng doanh thu</div>
@@ -61,7 +48,6 @@
         </div>
       </section>
 
-      <!-- Biểu đồ doanh thu -->
       <section class="card">
         <div class="card-head">
           <h3>Biểu đồ doanh thu</h3>
@@ -76,7 +62,6 @@
         </div>
       </section>
 
-      <!-- 3 bảng thống kê bổ sung -->
       <section class="tables-3">
         <div class="card">
           <div class="card-head"><h3>🏆 Top 5 sách bán chạy</h3></div>
@@ -102,7 +87,7 @@
           <div class="card-head"><h3>⏳ Đơn hàng chờ xử lý</h3></div>
           <table>
             <thead>
-              <tr><th>Mã đơn</th><th>Khách hàng</th><th>Trạng thái</th></tr>
+              <tr><th>Mã đơn</th><th>Khách hàng</th><th>Duyệt</th></tr>
             </thead>
             <tbody id="tblPending"></tbody>
           </table>
@@ -111,7 +96,6 @@
     </main>
   </div>
 
-  <!-- Modal Đổi mật khẩu -->
   <div class="modal-bg" id="passModal">
     <div class="modal-card">
       <div class="modal-top">
