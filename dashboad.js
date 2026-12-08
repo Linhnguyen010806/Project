@@ -8,7 +8,6 @@ const LEGACY_ORDERS_KEY = 'lichSuDonHang';
 const CUSTOMERS_KEY = 'hanami_customers';
 const INVENTORY_KEY = 'hanami_inventory';
 const INVENTORY_HISTORY_KEY = 'hanami_inventory_history';
-const CLEAN_FLAG_KEY = 'hanami_cleaned_ngohoang_v1';
 
 const KHO_SACH_CHUAN = [
   { id: 'ngk', name: 'Nhà giả kim', price: 109000, defaultStock: 0 },
@@ -34,50 +33,6 @@ const MAP_MA_CU_SANG_KHO = {
   S08: 'mhtn'
 };
 
-function parseJSONArray(key) {
-  try {
-    const raw = JSON.parse(localStorage.getItem(key) || 'null');
-    return Array.isArray(raw) ? raw : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-function parseJSONObject(key) {
-  try {
-    const raw = JSON.parse(localStorage.getItem(key) || '{}');
-    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  } catch (e) {
-    return {};
-  }
-}
-
-// Tự xóa đơn mẫu / đơn Ngô Việt Hoàng bị kẹt sẵn từ trước một lần duy nhất
-(function donSachDuLieuCuMotLan() {
-  if (localStorage.getItem(CLEAN_FLAG_KEY) === '1') return;
-
-  const orders = parseJSONArray(ORDERS_KEY);
-  const legacy = parseJSONArray(LEGACY_ORDERS_KEY);
-  const isMockOrder = o => {
-    if (!o || typeof o !== 'object') return false;
-    const name = String(o.customerName || o.khachHang?.hoTen || '').trim().toLowerCase();
-    const idNum = parseInt(String(o.id || o.maDon || '').replace(/\D+/g, ''), 10);
-    return name === 'ngô việt hoàng' || (Number.isFinite(idNum) && idNum >= 1001 && idNum <= 1057);
-  };
-
-  if (orders.some(isMockOrder) || legacy.some(isMockOrder)) {
-    const locOrders = orders.filter(o => !isMockOrder(o));
-    const locLegacy = legacy.filter(o => !isMockOrder(o));
-    localStorage.setItem(ORDERS_KEY, JSON.stringify(locOrders));
-    localStorage.setItem(LEGACY_ORDERS_KEY, JSON.stringify(locLegacy));
-    if (locOrders.length === 0 && locLegacy.length === 0) {
-      localStorage.removeItem(CUSTOMERS_KEY);
-    }
-  }
-
-  localStorage.setItem(CLEAN_FLAG_KEY, '1');
-})();
-
 function onlyDateVN(input) {
   if (!input) return new Date().toLocaleDateString('vi-VN');
   const str = String(input).trim();
@@ -99,6 +54,24 @@ function tinhHangThe(totalSpent) {
   if (spent > 5000000) return 'Diamond';
   if (spent >= 2000000) return 'Gold';
   return 'Silver';
+}
+
+function parseJSONArray(key) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || 'null');
+    return Array.isArray(raw) ? raw : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function parseJSONObject(key) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || '{}');
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  } catch (e) {
+    return {};
+  }
 }
 
 function chuanHoaMaSachKho(rawCode, rawName) {
@@ -175,6 +148,14 @@ function taoChuKyDon(order) {
   return rawId ? `ID:${rawId}` : `SIG:${cus}|${dt}|${amt}`;
 }
 
+function layMaKhachHang(customerName, customers = []) {
+  const key = String(customerName || '').trim().toLowerCase();
+  if (!key) return '—';
+  const found = customers.find(c => String(c.name || '').trim().toLowerCase() === key);
+  if (found && found.id) return String(found.id).toUpperCase();
+  return 'KH_MOI';
+}
+
 function dongBoDonHangMoi() {
   let orders = parseJSONArray(ORDERS_KEY).map(o => {
     const status = o.status || 'Chờ xác nhận';
@@ -192,6 +173,7 @@ function dongBoDonHangMoi() {
     return {
       ...o,
       id: String(o.id || '').replace(/^#/, '').trim().toUpperCase(),
+      customerId: o.customerId ? String(o.customerId).trim().toUpperCase() : '',
       date: onlyDateVN(o.date),
       paymentMethod: mapPaymentMethod(o.paymentMethod),
       status,
@@ -200,6 +182,7 @@ function dongBoDonHangMoi() {
     };
   });
 
+  // Loại bỏ trùng lặp sẵn có trong orders
   const seen = new Set();
   orders = orders.filter(o => {
     const sig = taoChuKyDon(o);
@@ -248,6 +231,7 @@ function dongBoDonHangMoi() {
     if (!byId && !byContent) {
       const newOrder = {
         id: candidateId,
+        customerId: String(kh.maKhachHang || kh.customerId || rawOrder.customerId || '').trim().toUpperCase(),
         customerName: cusName,
         phone: kh.soDienThoai || rawOrder.phone || '',
         email: kh.email || rawOrder.email || '',
@@ -280,7 +264,7 @@ function dongBoKhachHang(orders) {
     const key = String(c.name || '').trim().toLowerCase();
     if (!key) return;
     map.set(key, {
-      id: c.id || `KH${101 + map.size}`,
+      id: String(c.id || `KH${101 + map.size}`).trim().toUpperCase(),
       name: c.name,
       phone: c.phone || '—',
       email: c.email || '—',
@@ -299,7 +283,7 @@ function dongBoKhachHang(orders) {
 
     if (!map.has(key)) {
       map.set(key, {
-        id: `KH${101 + map.size}`,
+        id: o.customerId || `KH${101 + map.size}`,
         name: o.customerName,
         phone: o.phone || '—',
         email: o.email || '—',
@@ -309,6 +293,8 @@ function dongBoKhachHang(orders) {
         rank: 'Silver',
         history: []
       });
+    } else if (o.customerId && !map.get(key).id) {
+      map.get(key).id = o.customerId;
     }
 
     const hv = map.get(key);
@@ -411,9 +397,11 @@ function ensureOrderCheckModal() {
 window.xemVaKiemTraDon = function (orderId) {
   ensureOrderCheckModal();
   const orders = dongBoDonHangMoi();
+  const customers = dongBoKhachHang(orders);
   const order = orders.find(o => String(o.id) === String(orderId));
   if (!order) return;
 
+  const cusCode = order.customerId || layMaKhachHang(order.customerName, customers);
   const totalInventoryNow = layTongSoSachKho();
   const items = Array.isArray(order.items) ? order.items : [];
   let allEnough = true;
@@ -445,9 +433,10 @@ window.xemVaKiemTraDon = function (orderId) {
          <strong>Không đủ hàng trong kho:</strong> Nên từ chối đơn hoặc nhập thêm kho trước khi duyệt.
        </div>`;
 
-  document.getElementById('ocTitle').textContent = `Đơn ${order.id} — ${order.customerName}`;
+  document.getElementById('ocTitle').textContent = `Đơn ${order.id} — ${cusCode} - ${order.customerName}`;
   document.getElementById('ocBody').innerHTML = `
     <div style="background:#f8fafc;padding:10px 12px;border-radius:8px;margin-bottom:10px;">
+      <div><strong>Mã KH:</strong> <strong>${cusCode}</strong> — <strong>Khách hàng:</strong> ${order.customerName}</div>
       <div><strong>Ngày đặt:</strong> ${onlyDateVN(order.date)} — <strong>Thanh toán:</strong> ${mapPaymentMethod(order.paymentMethod)}</div>
       <div><strong>Tổng tồn kho hệ thống:</strong> <strong>${totalInventoryNow}</strong> cuốn — <strong>Tổng tiền:</strong> <strong>${Number(order.totalAmount || 0).toLocaleString('vi-VN')}đ</strong></div>
     </div>
@@ -535,23 +524,27 @@ function renderAllDashboard() {
     .slice(0, 4);
 
   document.getElementById('tblNewCus').innerHTML = sortedCus.length === 0
-    ? `<tr><td colspan="2" style="text-align:center;color:#64748b;padding:12px;">Chưa có khách hàng mới</td></tr>`
-    : sortedCus.map(c => `<tr><td>${c.name}</td><td>${onlyDateVN(c.joinDate)}</td></tr>`).join('');
+    ? `<tr><td colspan="3" style="text-align:center;color:#64748b;padding:12px;">Chưa có khách hàng mới</td></tr>`
+    : sortedCus.map(c => `<tr><td><strong>${c.id}</strong></td><td>${c.name}</td><td>${onlyDateVN(c.joinDate)}</td></tr>`).join('');
 
   const pendingList = orders.filter(o => !o.reviewed && o.status === 'Chờ xác nhận');
   document.getElementById('tblPending').innerHTML = pendingList.length === 0
-    ? `<tr><td colspan="3" style="text-align:center;color:#64748b;padding:12px;">Không có đơn chờ duyệt</td></tr>`
-    : pendingList.map(o => `
-        <tr>
-          <td style="white-space:nowrap;"><strong>${o.id}</strong></td>
-          <td>${o.customerName}</td>
-          <td style="white-space:nowrap;">
-            <button type="button" title="Xem & kiểm tra kho" style="background:#e2e8f0;color:#0f172a;border:none;padding:3px 7px;border-radius:5px;cursor:pointer;font-weight:700;" onclick="xemVaKiemTraDon('${o.id}')">👁️</button>
-            <button type="button" title="Chấp nhận" style="background:#dcfce7;color:#15803d;border:none;padding:3px 7px;border-radius:5px;cursor:pointer;font-weight:700;" onclick="xuLyDonDashboard('${o.id}', 'accept')">✓</button>
-            <button type="button" title="Từ chối" style="background:#fee2e2;color:#b91c1c;border:none;padding:3px 7px;border-radius:5px;cursor:pointer;font-weight:700;" onclick="xuLyDonDashboard('${o.id}', 'reject')">✕</button>
-          </td>
-        </tr>
-      `).join('');
+    ? `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:12px;">Không có đơn chờ duyệt</td></tr>`
+    : pendingList.map(o => {
+        const cusCode = o.customerId || layMaKhachHang(o.customerName, customers);
+        return `
+          <tr>
+            <td style="white-space:nowrap;"><strong>${o.id}</strong></td>
+            <td style="white-space:nowrap;"><strong>${cusCode}</strong></td>
+            <td>${o.customerName}</td>
+            <td style="white-space:nowrap;">
+              <button type="button" title="Xem & kiểm tra kho" style="background:#e2e8f0;color:#0f172a;border:none;padding:3px 7px;border-radius:5px;cursor:pointer;font-weight:700;" onclick="xemVaKiemTraDon('${o.id}')">👁️</button>
+              <button type="button" title="Chấp nhận" style="background:#dcfce7;color:#15803d;border:none;padding:3px 7px;border-radius:5px;cursor:pointer;font-weight:700;" onclick="xuLyDonDashboard('${o.id}', 'accept')">✓</button>
+              <button type="button" title="Từ chối" style="background:#fee2e2;color:#b91c1c;border:none;padding:3px 7px;border-radius:5px;cursor:pointer;font-weight:700;" onclick="xuLyDonDashboard('${o.id}', 'reject')">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
 
   renderChart(currentChartType, orders);
 }
