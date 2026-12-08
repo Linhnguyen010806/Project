@@ -7,17 +7,18 @@ const ORDERS_KEY = 'hanami_orders';
 const LEGACY_ORDERS_KEY = 'lichSuDonHang';
 const CUSTOMERS_KEY = 'hanami_customers';
 const INVENTORY_KEY = 'hanami_inventory';
+const INVENTORY_HISTORY_KEY = 'hanami_inventory_history';
 const BOOK_STORAGE_KEYS = ['hanami_books', 'hanami_kho', 'quanlykho_books', 'books'];
 
 const SAMPLE_BOOKS_DASH = [
-  { code: 'S01', name: 'Nhà Giả Kim', price: 109000 },
-  { code: 'S02', name: 'Cây Cam Ngọt Của Tôi', price: 120000 },
-  { code: 'S03', name: 'Tư Duy Nhanh Và Chậm', price: 189000 },
-  { code: 'S04', name: 'Đắc Nhân Tâm', price: 86000 },
-  { code: 'S05', name: 'Người Giàu Có Nhất Thành Babylon', price: 99000 },
-  { code: 'S06', name: 'Tâm Lý Học Thành Công', price: 199000 },
-  { code: 'S07', name: 'Tư Duy Ngược', price: 139000 },
-  { code: 'S08', name: '60 Đề Minh Họa Tốt Nghiệp THPT 2026', price: 199000 }
+  { code: 'S01', name: 'Nhà Giả Kim', price: 109000, stock: 25 },
+  { code: 'S02', name: 'Cây Cam Ngọt Của Tôi', price: 120000, stock: 12 },
+  { code: 'S03', name: 'Tư Duy Nhanh Và Chậm', price: 189000, stock: 2 },
+  { code: 'S04', name: 'Đắc Nhân Tâm', price: 86000, stock: 0 },
+  { code: 'S05', name: 'Người Giàu Có Nhất Thành Babylon', price: 99000, stock: 18 },
+  { code: 'S06', name: 'Tâm Lý Học Thành Công', price: 199000, stock: 8 },
+  { code: 'S07', name: 'Tư Duy Ngược', price: 139000, stock: 14 },
+  { code: 'S08', name: '60 Đề Minh Họa Tốt Nghiệp THPT 2026', price: 199000, stock: 10 }
 ];
 
 const SAMPLE_CUSTOMERS_25 = [
@@ -71,6 +72,83 @@ function tinhHangThe(totalSpent) {
   return 'Silver';
 }
 
+function parseJSONArray(key) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || 'null');
+    return Array.isArray(raw) ? raw : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function parseJSONObject(key) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || '{}');
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function layTonKhoTungSach() {
+  const invObj = parseJSONObject(INVENTORY_KEY);
+  const hasInv = Object.keys(invObj).length > 0;
+  const bookList = BOOK_STORAGE_KEYS.map(k => parseJSONArray(k)).find(arr => Array.isArray(arr) && arr.length > 0) || [];
+
+  const mapByCode = {};
+  const mapByName = {};
+
+  SAMPLE_BOOKS_DASH.forEach(b => {
+    const qty = hasInv ? Number(invObj[b.code] ?? invObj[b.name] ?? b.stock) : Number(b.stock);
+    mapByCode[b.code.toUpperCase()] = qty;
+    mapByName[b.name.toLowerCase()] = qty;
+  });
+
+  bookList.forEach(b => {
+    const code = String(b.code || b.id || b.maSach || '').trim().toUpperCase();
+    const name = String(b.name || b.bookName || b.title || '').trim().toLowerCase();
+    const qty = hasInv && code && invObj[code] !== undefined
+      ? Number(invObj[code])
+      : Number(b.stock ?? b.quantity ?? b.soLuong ?? b.tonKho ?? 10);
+    if (code) mapByCode[code] = qty;
+    if (name) mapByName[name] = qty;
+  });
+
+  return { mapByCode, mapByName, hasInv, invObj };
+}
+
+function layTonKhoCuaItem(item) {
+  const { mapByCode, mapByName } = layTonKhoTungSach();
+  const code = String(item.bookCode || item.maSach || '').trim().toUpperCase();
+  const name = String(item.bookName || item.name || '').trim().toLowerCase();
+  if (code && mapByCode[code] !== undefined) return Number(mapByCode[code]) || 0;
+  if (name && mapByName[name] !== undefined) return Number(mapByName[name]) || 0;
+  return 10;
+}
+
+function truTonKhoKhiDuyet(order) {
+  const { invObj } = layTonKhoTungSach();
+  const nextInv = { ...invObj };
+  SAMPLE_BOOKS_DASH.forEach(b => {
+    if (nextInv[b.code] === undefined) nextInv[b.code] = b.stock;
+  });
+
+  (order.items || []).forEach(it => {
+    const qty = Number(it.qty) || 1;
+    let code = String(it.bookCode || it.maSach || '').trim().toUpperCase();
+    if (!code) {
+      const found = SAMPLE_BOOKS_DASH.find(b => b.name.toLowerCase() === String(it.bookName || '').trim().toLowerCase());
+      if (found) code = found.code;
+    }
+    if (code) {
+      nextInv[code] = Math.max(0, (Number(nextInv[code]) || 0) - qty);
+    }
+  });
+
+  localStorage.setItem(INVENTORY_KEY, JSON.stringify(nextInv));
+  window.dispatchEvent(new CustomEvent('hanami:inventory-updated'));
+}
+
 function tao57DonMauDash() {
   const list = [];
   for (let i = 0; i < 57; i++) {
@@ -93,9 +171,35 @@ function tao57DonMauDash() {
 
     let status = 'Hoàn thành';
     let reviewed = true;
-    if (i >= 54) {
+
+    // 4 đơn chờ duyệt với các tình huống dễ test:
+    // DH1054: Đủ hàng (1 món)
+    // DH1055: Đủ hàng (2 món)
+    // DH1056: Thiếu hàng (đặt 5 Tư Duy Nhanh Và Chậm, kho chỉ có 2)
+    // DH1057: Hết hàng (đặt 2 Đắc Nhân Tâm, kho có 0)
+    if (i === 53) {
       status = 'Chờ xác nhận';
       reviewed = false;
+      items.splice(0, items.length, { bookCode: 'S01', bookName: 'Nhà Giả Kim', qty: 2, price: 109000 });
+    } else if (i === 54) {
+      status = 'Chờ xác nhận';
+      reviewed = false;
+      items.splice(0, items.length,
+        { bookCode: 'S02', bookName: 'Cây Cam Ngọt Của Tôi', qty: 1, price: 120000 },
+        { bookCode: 'S05', bookName: 'Người Giàu Có Nhất Thành Babylon', qty: 2, price: 99000 }
+      );
+    } else if (i === 55) {
+      status = 'Chờ xác nhận';
+      reviewed = false;
+      items.splice(0, items.length,
+        { bookCode: 'S03', bookName: 'Tư Duy Nhanh Và Chậm', qty: 5, price: 189000 }
+      );
+    } else if (i === 56) {
+      status = 'Chờ xác nhận';
+      reviewed = false;
+      items.splice(0, items.length,
+        { bookCode: 'S04', bookName: 'Đắc Nhân Tâm', qty: 2, price: 86000 }
+      );
     } else if (i % 9 === 0) {
       status = 'Đã hủy';
     } else if (i % 4 === 0) {
@@ -113,7 +217,7 @@ function tao57DonMauDash() {
       status,
       reviewed,
       items,
-      totalAmount
+      totalAmount: items.reduce((s, it) => s + it.qty * it.price, 0)
     });
   }
   return list.reverse();
@@ -121,14 +225,8 @@ function tao57DonMauDash() {
 
 function xayDungKhachHang25TuDon(orders, existingCustomers = []) {
   const map = new Map();
-
   SAMPLE_CUSTOMERS_25.forEach(c => {
-    map.set(c.name.trim().toLowerCase(), {
-      ...c,
-      totalSpent: 0,
-      rank: 'Silver',
-      history: []
-    });
+    map.set(c.name.trim().toLowerCase(), { ...c, totalSpent: 0, rank: 'Silver', history: [] });
   });
 
   existingCustomers.forEach(c => {
@@ -147,8 +245,7 @@ function xayDungKhachHang25TuDon(orders, existingCustomers = []) {
         history: []
       });
     } else {
-      const cur = map.get(key);
-      cur.joinDate = onlyDateVN(c.joinDate || cur.joinDate);
+      map.get(key).joinDate = onlyDateVN(c.joinDate || map.get(key).joinDate);
     }
   });
 
@@ -156,7 +253,6 @@ function xayDungKhachHang25TuDon(orders, existingCustomers = []) {
     if (!o || o.status === 'Đã hủy') return;
     const key = String(o.customerName || '').trim().toLowerCase();
     if (!key) return;
-
     if (!map.has(key)) {
       map.set(key, {
         id: `KH${101 + map.size}`,
@@ -170,72 +266,31 @@ function xayDungKhachHang25TuDon(orders, existingCustomers = []) {
         history: []
       });
     }
-
     const hv = map.get(key);
     const amt = Number(o.totalAmount) || 0;
-    const orderDate = onlyDateVN(o.date);
-
     if (!hv.history.some(h => String(h.orderId) === String(o.id))) {
-      hv.history.push({
-        orderId: o.id,
-        date: orderDate,
-        total: amt
-      });
+      hv.history.push({ orderId: o.id, date: onlyDateVN(o.date), total: amt });
       hv.totalSpent += amt;
       hv.rank = tinhHangThe(hv.totalSpent);
     }
   });
 
-  return Array.from(map.values()).map(hv => ({
-    ...hv,
-    history: [...hv.history].reverse()
-  }));
+  return Array.from(map.values()).map(hv => ({ ...hv, history: [...hv.history].reverse() }));
 }
 
 const DEFAULT_ORDERS = tao57DonMauDash();
 const DEFAULT_CUSTOMERS = xayDungKhachHang25TuDon(DEFAULT_ORDERS);
 
-function parseJSONArray(key) {
-  try {
-    const raw = JSON.parse(localStorage.getItem(key) || 'null');
-    return Array.isArray(raw) ? raw : null;
-  } catch (e) {
-    return null;
-  }
-}
-
-function parseJSONObject(key) {
-  try {
-    const raw = JSON.parse(localStorage.getItem(key) || '{}');
-    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  } catch (e) {
-    return {};
-  }
-}
-
 function layTongSoSachKho() {
-  const invObj = parseJSONObject(INVENTORY_KEY);
-  const invKeys = Object.keys(invObj);
-  if (invKeys.length > 0) {
-    return invKeys.reduce((sum, id) => sum + (Number(invObj[id]) || 0), 0);
-  }
+  const { mapByCode } = layTonKhoTungSach();
+  return Object.values(mapByCode).reduce((sum, v) => sum + (Number(v) || 0), 0);
+}
 
-  for (const key of BOOK_STORAGE_KEYS) {
-    const list = parseJSONArray(key) || [];
-    if (list.length > 0) {
-      const hasStockField = list.some(
-        b => b.stock !== undefined || b.quantity !== undefined || b.soLuong !== undefined || b.tonKho !== undefined
-      );
-      if (hasStockField) {
-        return list.reduce(
-          (sum, b) => sum + (Number(b.stock ?? b.quantity ?? b.soLuong ?? b.tonKho) || 0),
-          0
-        );
-      }
-      return list.length;
-    }
-  }
-  return 0;
+function laySoLuongXuatKho() {
+  const history = parseJSONArray(INVENTORY_HISTORY_KEY) || [];
+  return history
+    .filter(item => item && item.loai === 'Xuất kho')
+    .reduce((sum, item) => sum + (Number(item.soLuong) || 0), 0);
 }
 
 function layMaDonTiepTheo(orders) {
@@ -257,17 +312,23 @@ function dongBoDonHangMoi() {
     localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
   }
 
-  orders = orders.map(o => ({
-    ...o,
-    id: String(o.id || '').replace(/^#/, '').toUpperCase(),
-    date: onlyDateVN(o.date),
-    paymentMethod: mapPaymentMethod(o.paymentMethod)
-  }));
+  orders = orders.map(o => {
+    const status = o.status || 'Chờ xác nhận';
+    const reviewed = typeof o.reviewed === 'boolean' ? o.reviewed : status !== 'Chờ xác nhận';
+    return {
+      ...o,
+      id: String(o.id || '').replace(/^#/, '').toUpperCase(),
+      date: onlyDateVN(o.date),
+      paymentMethod: mapPaymentMethod(o.paymentMethod),
+      status,
+      reviewed
+    };
+  });
 
   const legacyOrders = parseJSONArray(LEGACY_ORDERS_KEY) || [];
   let changed = false;
 
-  legacyOrders.forEach((rawOrder) => {
+  legacyOrders.forEach((rawOrder, idx) => {
     const kh = rawOrder.khachHang || {};
     const cusName = kh.hoTen || rawOrder.customerName || 'Khách hàng mới';
     const orderDate = onlyDateVN(rawOrder.ngayDat || rawOrder.date);
@@ -281,21 +342,22 @@ function dongBoDonHangMoi() {
       : [];
 
     const totalAmount = Number(
-      rawOrder.tongThanhToan ??
-      rawOrder.totalAmount ??
-      items.reduce((s, it) => s + it.qty * it.price, 0)
+      rawOrder.tongThanhToan ?? rawOrder.totalAmount ?? items.reduce((s, it) => s + it.qty * it.price, 0)
     );
+    const rawId = String(rawOrder.id || rawOrder.maDon || '').replace(/^#/, '').trim().toUpperCase();
 
     const isDup = orders.some(
-      o => String(o.customerName).toLowerCase() === String(cusName).toLowerCase() &&
-           o.date === orderDate &&
-           Number(o.totalAmount) === totalAmount
+      o =>
+        (rawId && String(o.id).toUpperCase() === rawId) ||
+        (String(o.customerName).toLowerCase() === String(cusName).toLowerCase() &&
+          o.date === orderDate &&
+          Number(o.totalAmount) === totalAmount &&
+          idx < 5)
     );
 
     if (!isDup) {
-      const newId = layMaDonTiepTheo(orders);
       orders.unshift({
-        id: newId,
+        id: rawId && /^DH\d+$/i.test(rawId) ? rawId : layMaDonTiepTheo(orders),
         customerName: cusName,
         phone: kh.soDienThoai || rawOrder.phone || '',
         email: kh.email || rawOrder.email || '',
@@ -312,9 +374,7 @@ function dongBoDonHangMoi() {
     }
   });
 
-  if (changed) {
-    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-  }
+  if (changed) localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
   return orders;
 }
 
@@ -327,9 +387,7 @@ function dongBoKhachHang(orders) {
 
 function parseVNDateObj(dateStr) {
   const parts = onlyDateVN(dateStr).split('/').map(Number);
-  if (parts.length === 3 && !parts.some(Number.isNaN)) {
-    return new Date(parts[2], parts[1] - 1, parts[0]);
-  }
+  if (parts.length === 3 && !parts.some(Number.isNaN)) return new Date(parts[2], parts[1] - 1, parts[0]);
   return new Date(2026, 11, 8);
 }
 
@@ -346,45 +404,33 @@ function renderChart(type, orders) {
 
   if (type === 'week') {
     labels = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'];
-    const baseWeek = [620000, 1840000, 410000, 2350000, 780000, 2920000, 950000];
-    data = [...baseWeek];
+    data = [620000, 1840000, 410000, 2350000, 780000, 2920000, 950000];
     validOrders.forEach(o => {
       const d = parseVNDateObj(o.date);
-      const dayIdx = (d.getDay() + 6) % 7;
-      data[dayIdx] += Math.round((Number(o.totalAmount) || 0) * 0.25);
+      data[(d.getDay() + 6) % 7] += Math.round((Number(o.totalAmount) || 0) * 0.25);
     });
   } else if (type === 'month') {
     labels = ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4'];
-    const baseMonth = [1850000, 4620000, 1290000, 5140000];
-    data = [...baseMonth];
+    data = [1850000, 4620000, 1290000, 5140000];
     validOrders.forEach(o => {
       const d = parseVNDateObj(o.date);
-      const weekIdx = Math.min(3, Math.floor((d.getDate() - 1) / 7));
-      data[weekIdx] += Math.round((Number(o.totalAmount) || 0) * 0.25);
+      data[Math.min(3, Math.floor((d.getDate() - 1) / 7))] += Math.round((Number(o.totalAmount) || 0) * 0.25);
     });
   } else {
     labels = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'];
-    const baseYear = [920000, 2480000, 650000, 3150000, 1120000, 3890000, 740000, 2760000, 1340000, 4210000, 1680000, 4950000];
-    data = [...baseYear];
+    data = [920000, 2480000, 650000, 3150000, 1120000, 3890000, 740000, 2760000, 1340000, 4210000, 1680000, 4950000];
     validOrders.forEach(o => {
       const d = parseVNDateObj(o.date);
-      const monthIdx = Math.min(11, Math.max(0, d.getMonth()));
-      data[monthIdx] += Math.round((Number(o.totalAmount) || 0) * 0.25);
+      data[Math.min(11, Math.max(0, d.getMonth()))] += Math.round((Number(o.totalAmount) || 0) * 0.25);
     });
   }
 
   if (chartObj) chartObj.destroy();
-
   chartObj = new Chart(ctx, {
     type: 'bar',
     data: {
       labels,
-      datasets: [{
-        label: 'Doanh thu (VNĐ)',
-        data,
-        backgroundColor: '#d97706',
-        borderRadius: 6
-      }]
+      datasets: [{ label: 'Doanh thu (VNĐ)', data, backgroundColor: '#d97706', borderRadius: 6 }]
     },
     options: {
       responsive: true,
@@ -394,11 +440,7 @@ function renderChart(type, orders) {
         y: {
           beginAtZero: true,
           ticks: {
-            callback: v => {
-              if (v >= 1000000) return (v / 1000000).toFixed(1).replace(/\.0$/, '') + 'tr';
-              if (v >= 1000) return Math.round(v / 1000) + 'k';
-              return v + 'đ';
-            }
+            callback: v => v >= 1000000 ? (v / 1000000).toFixed(1).replace(/\.0$/, '') + 'tr' : v >= 1000 ? Math.round(v / 1000) + 'k' : v + 'đ'
           }
         }
       }
@@ -406,12 +448,103 @@ function renderChart(type, orders) {
   });
 }
 
-window.xuLyDonDashboard = function (orderId, decision) {
+// Modal xem chi tiết đơn + kiểm tra tồn kho trước khi duyệt/từ chối
+function ensureOrderCheckModal() {
+  if (document.getElementById('orderCheckModal')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'orderCheckModal';
+  wrap.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:9999;align-items:center;justify-content:center;padding:16px;';
+  wrap.innerHTML = `
+    <div style="background:#fff;border-radius:12px;max-width:540px;width:100%;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="ocTitle" style="margin:0;font-size:17px;">Chi tiết đơn chờ duyệt</h3>
+        <button id="ocClose" type="button" style="border:none;background:#f1f5f9;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:700;">✕</button>
+      </div>
+      <div id="ocBody" style="font-size:13px;line-height:1.6;"></div>
+      <div id="ocActions" style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;"></div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+  document.getElementById('ocClose').onclick = () => { wrap.style.display = 'none'; };
+  wrap.addEventListener('click', e => { if (e.target === wrap) wrap.style.display = 'none'; });
+}
+
+window.xemVaKiemTraDon = function (orderId) {
+  ensureOrderCheckModal();
+  const orders = dongBoDonHangMoi();
+  const order = orders.find(o => String(o.id) === String(orderId));
+  if (!order) return;
+
+  const items = Array.isArray(order.items) ? order.items : [];
+  let allEnough = true;
+
+  const rowsHtml = items.map(it => {
+    const need = Number(it.qty) || 1;
+    const stock = layTonKhoCuaItem(it);
+    const enough = stock >= need;
+    if (!enough) allEnough = false;
+    const badge = enough
+      ? `<span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:99px;font-weight:700;font-size:12px;">Đủ hàng</span>`
+      : `<span style="background:#fee2e2;color:#b91c1c;padding:2px 8px;border-radius:99px;font-weight:700;font-size:12px;">${stock === 0 ? 'Hết hàng' : 'Thiếu ' + (need - stock)}</span>`;
+
+    return `
+      <tr>
+        <td style="padding:6px;border-bottom:1px solid #e2e8f0;"><strong>${it.bookName}</strong></td>
+        <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;">${need}</td>
+        <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;">${stock}</td>
+        <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;">${badge}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const summaryBox = allEnough
+    ? `<div style="background:#f0fdf4;border:1px solid #86efac;color:#166534;padding:8px 12px;border-radius:8px;margin-top:10px;">
+         <strong>Đủ hàng trong kho:</strong> Có thể chấp nhận đơn ngay.
+       </div>`
+    : `<div style="background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:8px 12px;border-radius:8px;margin-top:10px;">
+         <strong>Không đủ hàng trong kho:</strong> Nên từ chối đơn hoặc nhập thêm kho trước khi duyệt.
+       </div>`;
+
+  document.getElementById('ocTitle').textContent = `Đơn ${order.id} — ${order.customerName}`;
+  document.getElementById('ocBody').innerHTML = `
+    <div style="background:#f8fafc;padding:10px 12px;border-radius:8px;margin-bottom:10px;">
+      <div><strong>Ngày đặt:</strong> ${onlyDateVN(order.date)} — <strong>Thanh toán:</strong> ${mapPaymentMethod(order.paymentMethod)}</div>
+      <div><strong>SĐT:</strong> ${order.phone || '—'} — <strong>Tổng tiền:</strong> <strong>${Number(order.totalAmount || 0).toLocaleString('vi-VN')}đ</strong></div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr style="background:#f1f5f9;">
+          <th style="padding:6px;text-align:left;">Sách</th>
+          <th style="padding:6px;text-align:center;">Đặt</th>
+          <th style="padding:6px;text-align:center;">Tồn kho</th>
+          <th style="padding:6px;text-align:center;">Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    ${summaryBox}
+  `;
+
+  document.getElementById('ocActions').innerHTML = `
+    <button type="button" onclick="xuLyDonDashboard('${order.id}', 'reject', true)" style="background:#fee2e2;color:#b91c1c;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700;">✕ Từ chối đơn</button>
+    <button type="button" onclick="xuLyDonDashboard('${order.id}', 'accept', true)" ${allEnough ? '' : 'disabled'} style="background:${allEnough ? '#15803d' : '#cbd5e1'};color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:${allEnough ? 'pointer' : 'not-allowed'};font-weight:700;">✓ Chấp nhận đơn</button>
+  `;
+
+  document.getElementById('orderCheckModal').style.display = 'flex';
+};
+
+window.xuLyDonDashboard = function (orderId, decision, closeModal = false) {
   const orders = dongBoDonHangMoi();
   const idx = orders.findIndex(o => String(o.id).replace(/^#/, '') === String(orderId).replace(/^#/, ''));
   if (idx === -1) return;
 
   if (decision === 'accept') {
+    const canAccept = (orders[idx].items || []).every(it => layTonKhoCuaItem(it) >= (Number(it.qty) || 1));
+    if (!canAccept) {
+      xemVaKiemTraDon(orderId);
+      return;
+    }
+    truTonKhoKhiDuyet(orders[idx]);
     orders[idx].status = 'Đang giao';
     orders[idx].reviewed = true;
   } else if (decision === 'reject') {
@@ -421,6 +554,9 @@ window.xuLyDonDashboard = function (orderId, decision) {
 
   localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
   dongBoKhachHang(orders);
+  if (closeModal && document.getElementById('orderCheckModal')) {
+    document.getElementById('orderCheckModal').style.display = 'none';
+  }
   renderAllDashboard();
 };
 
@@ -428,6 +564,7 @@ function renderAllDashboard() {
   const orders = dongBoDonHangMoi();
   const customers = dongBoKhachHang(orders);
   const totalBooks = layTongSoSachKho();
+  const exportedQty = laySoLuongXuatKho();
 
   const validOrders = orders.filter(o => o.status !== 'Đã hủy');
   const totalRevenue = validOrders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
@@ -445,6 +582,11 @@ function renderAllDashboard() {
     });
   });
 
+  if (exportedQty > 0 && Object.keys(bookSalesMap).length > 0) {
+    const firstKey = Object.keys(bookSalesMap)[0];
+    bookSalesMap[firstKey] += exportedQty;
+  }
+
   const topBooks = Object.keys(bookSalesMap)
     .map(name => ({ name, sold: bookSalesMap[name] }))
     .sort((a, b) => b.sold - a.sold)
@@ -452,9 +594,7 @@ function renderAllDashboard() {
 
   document.getElementById('tblTopBooks').innerHTML = topBooks.length === 0
     ? `<tr><td colspan="3" style="text-align:center;color:#64748b;padding:12px;">Chưa có dữ liệu bán sách</td></tr>`
-    : topBooks
-        .map((b, i) => `<tr><td>${i + 1}</td><td>${b.name}</td><td><strong>${b.sold}</strong> cuốn</td></tr>`)
-        .join('');
+    : topBooks.map((b, i) => `<tr><td>${i + 1}</td><td>${b.name}</td><td><strong>${b.sold}</strong> cuốn</td></tr>`).join('');
 
   const sortedCus = [...customers]
     .sort((a, b) => parseVNDateObj(b.joinDate) - parseVNDateObj(a.joinDate))
@@ -462,34 +602,33 @@ function renderAllDashboard() {
 
   document.getElementById('tblNewCus').innerHTML = sortedCus.length === 0
     ? `<tr><td colspan="2" style="text-align:center;color:#64748b;padding:12px;">Chưa có khách hàng mới</td></tr>`
-    : sortedCus
-        .map(c => `<tr><td>${c.name}</td><td>${onlyDateVN(c.joinDate)}</td></tr>`)
-        .join('');
+    : sortedCus.map(c => `<tr><td>${c.name}</td><td>${onlyDateVN(c.joinDate)}</td></tr>`).join('');
 
   const pendingList = orders.filter(o => !o.reviewed && o.status === 'Chờ xác nhận');
   document.getElementById('tblPending').innerHTML = pendingList.length === 0
     ? `<tr><td colspan="3" style="text-align:center;color:#64748b;padding:12px;">Không có đơn chờ duyệt</td></tr>`
-    : pendingList
-        .map(o => `
-          <tr>
-            <td style="white-space:nowrap;"><strong>${o.id}</strong></td>
-            <td>${o.customerName}</td>
-            <td style="white-space:nowrap;">
-              <button type="button" title="Chấp nhận" style="background:#dcfce7;color:#15803d;border:none;padding:3px 7px;border-radius:5px;cursor:pointer;font-weight:700;" onclick="xuLyDonDashboard('${o.id}', 'accept')">✓</button>
-              <button type="button" title="Từ chối" style="background:#fee2e2;color:#b91c1c;border:none;padding:3px 7px;border-radius:5px;cursor:pointer;font-weight:700;" onclick="xuLyDonDashboard('${o.id}', 'reject')">✕</button>
-            </td>
-          </tr>
-        `)
-        .join('');
+    : pendingList.map(o => `
+        <tr>
+          <td style="white-space:nowrap;"><strong>${o.id}</strong></td>
+          <td>${o.customerName}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" title="Xem & kiểm tra kho" style="background:#e2e8f0;color:#0f172a;border:none;padding:3px 7px;border-radius:5px;cursor:pointer;font-weight:700;" onclick="xemVaKiemTraDon('${o.id}')">👁️</button>
+            <button type="button" title="Chấp nhận" style="background:#dcfce7;color:#15803d;border:none;padding:3px 7px;border-radius:5px;cursor:pointer;font-weight:700;" onclick="xuLyDonDashboard('${o.id}', 'accept')">✓</button>
+            <button type="button" title="Từ chối" style="background:#fee2e2;color:#b91c1c;border:none;padding:3px 7px;border-radius:5px;cursor:pointer;font-weight:700;" onclick="xuLyDonDashboard('${o.id}', 'reject')">✕</button>
+          </td>
+        </tr>
+      `).join('');
 
   renderChart(currentChartType, orders);
 }
 
 window.addEventListener('storage', function (e) {
-  if (e.key === INVENTORY_KEY || e.key === ORDERS_KEY || e.key === CUSTOMERS_KEY || e.key === LEGACY_ORDERS_KEY) {
+  if ([INVENTORY_KEY, INVENTORY_HISTORY_KEY, ORDERS_KEY, CUSTOMERS_KEY, LEGACY_ORDERS_KEY].includes(e.key)) {
     renderAllDashboard();
   }
 });
+
+window.addEventListener('hanami:inventory-updated', renderAllDashboard);
 
 document.querySelectorAll('.filter-btns button').forEach(btn => {
   btn.addEventListener('click', () => {
