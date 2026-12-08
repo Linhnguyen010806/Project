@@ -6,18 +6,20 @@ if (admin) {
 const KH_KEY = 'hanami_customers';
 const ORDERS_KEY = 'hanami_orders';
 
-const SAMPLE_BOOKS_KH = [
-  { code: 'S01', name: 'Nhà Giả Kim', price: 109000 },
-  { code: 'S02', name: 'Cây Cam Ngọt Của Tôi', price: 120000 },
-  { code: 'S03', name: 'Tư Duy Nhanh Và Chậm', price: 189000 },
-  { code: 'S04', name: 'Đắc Nhân Tâm', price: 86000 },
-  { code: 'S05', name: 'Người Giàu Có Nhất Thành Babylon', price: 99000 },
-  { code: 'S06', name: 'Tâm Lý Học Thành Công', price: 199000 },
-  { code: 'S07', name: 'Tư Duy Ngược', price: 139000 },
-  { code: 'S08', name: '60 Đề Minh Họa Tốt Nghiệp THPT 2026', price: 199000 }
+const SACH_KHO_KH = [
+  { id: 'ngk', name: 'Nhà giả kim', price: 109000 },
+  { id: 'cam', name: 'Cây cam ngọt của tôi', price: 120000 },
+  { id: 'tdnvc', name: 'Tư duy nhanh và chậm', price: 189000 },
+  { id: 'dnt', name: 'Đắc Nhân Tâm', price: 86000 },
+  { id: 'ngcntb', name: 'Người giàu có nhất thành Babylon', price: 99000 },
+  { id: 'tlhtc', name: 'Tâm lý học thành công', price: 199000 },
+  { id: 'tdn', name: 'Tư duy ngược', price: 139000 },
+  { id: 'mhtn', name: '60 đề minh họa Tốt nghiệp THPT 2026', price: 199000 },
+  { id: 'td', name: 'Tắt đèn', price: 75000 },
+  { id: 'ove', name: 'Người đàn ông mang tên Ove', price: 145000 }
 ];
 
-const SAMPLE_CUSTOMERS_KH_25 = [
+const CUSTOMERS_KH_25 = [
   { id: 'KH101', name: 'Trần Minh Thư', phone: '0977889900', email: 'minhthu@gmail.com', address: '15 Trần Phú, Ba Đình, Hà Nội', joinDate: '05/12/2026' },
   { id: 'KH102', name: 'Lê Hoàng Nam', phone: '0912345678', email: 'hoangnam@gmail.com', address: '102 Hoàng Quốc Việt, Cầu Giấy, Hà Nội', joinDate: '04/12/2026' },
   { id: 'KH103', name: 'Phạm Bảo Trâm', phone: '0988112233', email: 'baotram@gmail.com', address: '29 Láng Hạ, Đống Đa, Hà Nội', joinDate: '03/12/2026' },
@@ -67,45 +69,26 @@ function tao57DonMauKH() {
   const list = [];
   for (let i = 0; i < 57; i++) {
     const orderNum = 1001 + i;
-    const cus = SAMPLE_CUSTOMERS_KH_25[i % SAMPLE_CUSTOMERS_KH_25.length];
-    const b1 = SAMPLE_BOOKS_KH[i % SAMPLE_BOOKS_KH.length];
-    const b2 = SAMPLE_BOOKS_KH[(i + 3) % SAMPLE_BOOKS_KH.length];
+    const cus = CUSTOMERS_KH_25[i % CUSTOMERS_KH_25.length];
+    const b1 = SACH_KHO_KH[i % SACH_KHO_KH.length];
+    const b2 = SACH_KHO_KH[(i + 3) % SACH_KHO_KH.length];
     const qty1 = (i % 3) + 1;
     const qty2 = (i % 2) + 1;
     const items = i % 2 === 0
-      ? [{ bookCode: b1.code, bookName: b1.name, qty: qty1, price: b1.price }]
+      ? [{ bookCode: b1.id, bookName: b1.name, qty: qty1, price: b1.price }]
       : [
-          { bookCode: b1.code, bookName: b1.name, qty: qty1, price: b1.price },
-          { bookCode: b2.code, bookName: b2.name, qty: qty2, price: b2.price }
+          { bookCode: b1.id, bookName: b1.name, qty: qty1, price: b1.price },
+          { bookCode: b2.id, bookName: b2.name, qty: qty2, price: b2.price }
         ];
-    const totalAmount = items.reduce((s, it) => s + it.qty * it.price, 0);
     const day = String((i % 28) + 1).padStart(2, '0');
     const month = i < 20 ? '11' : '12';
-    const paymentMethod = i % 2 === 0 ? 'Chuyển khoản' : 'COD';
-
-    let status = 'Hoàn thành';
-    let reviewed = true;
-    if (i >= 54) {
-      status = 'Chờ xác nhận';
-      reviewed = false;
-    } else if (i % 9 === 0) {
-      status = 'Đã hủy';
-    } else if (i % 4 === 0) {
-      status = 'Đang giao';
-    }
-
     list.push({
       id: 'DH' + orderNum,
       customerName: cus.name,
-      phone: cus.phone,
-      email: cus.email,
-      address: cus.address,
       date: `${day}/${month}/2026`,
-      paymentMethod,
-      status,
-      reviewed,
+      status: i >= 54 ? 'Chờ xác nhận' : (i % 9 === 0 ? 'Đã hủy' : 'Hoàn thành'),
       items,
-      totalAmount
+      totalAmount: items.reduce((s, it) => s + it.qty * it.price, 0)
     });
   }
   return list.reverse();
@@ -113,21 +96,14 @@ function tao57DonMauKH() {
 
 function xayDung25KhachHang(orders) {
   const map = new Map();
-
-  SAMPLE_CUSTOMERS_KH_25.forEach((c, idx) => {
-    map.set(c.name.trim().toLowerCase(), {
-      ...c,
-      totalSpent: (idx % 3 === 0 ? 2200000 : 450000),
-      rank: (idx % 3 === 0 ? 'Gold' : 'Silver'),
-      history: []
-    });
+  CUSTOMERS_KH_25.forEach(c => {
+    map.set(c.name.trim().toLowerCase(), { ...c, totalSpent: 0, rank: 'Silver', history: [] });
   });
 
   orders.forEach(o => {
     if (!o || o.status === 'Đã hủy') return;
     const key = String(o.customerName || '').trim().toLowerCase();
     if (!key) return;
-
     if (!map.has(key)) {
       map.set(key, {
         id: `KH${101 + map.size}`,
@@ -141,17 +117,10 @@ function xayDung25KhachHang(orders) {
         history: []
       });
     }
-
     const hv = map.get(key);
     const amt = Number(o.totalAmount) || 0;
-    const orderDate = onlyDateVN(o.date);
-
     if (!hv.history.some(h => String(h.orderId) === String(o.id))) {
-      hv.history.unshift({
-        orderId: o.id,
-        date: orderDate,
-        total: amt
-      });
+      hv.history.unshift({ orderId: o.id, date: onlyDateVN(o.date), total: amt });
       hv.totalSpent += amt;
       hv.rank = tinhHangThe(hv.totalSpent);
     }
@@ -163,27 +132,17 @@ function xayDung25KhachHang(orders) {
 let rawOrders = [];
 try {
   rawOrders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
-  if (!Array.isArray(rawOrders) || rawOrders.length === 0) {
-    rawOrders = tao57DonMauKH();
-  }
+  if (!Array.isArray(rawOrders) || rawOrders.length === 0) rawOrders = tao57DonMauKH();
 } catch (e) {
   rawOrders = tao57DonMauKH();
 }
 
 let danhSachHoiVien = xayDung25KhachHang(rawOrders);
-
-function luuHoiVien() {
-  localStorage.setItem(KH_KEY, JSON.stringify(danhSachHoiVien));
-}
-luuHoiVien();
+localStorage.setItem(KH_KEY, JSON.stringify(danhSachHoiVien));
 
 function getRankBadge(rank) {
-  if (rank === 'Gold') {
-    return `<span class="badge-rank" style="background:#fef3c7;color:#b45309;">Gold</span>`;
-  }
-  if (rank === 'Diamond') {
-    return `<span class="badge-rank" style="background:#1e293b;color:#fbbf24;">Diamond</span>`;
-  }
+  if (rank === 'Gold') return `<span class="badge-rank" style="background:#fef3c7;color:#b45309;">Gold</span>`;
+  if (rank === 'Diamond') return `<span class="badge-rank" style="background:#1e293b;color:#fbbf24;">Diamond</span>`;
   return `<span class="badge-rank" style="background:#f1f5f9;color:#334155;">Silver</span>`;
 }
 

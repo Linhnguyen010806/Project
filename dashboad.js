@@ -8,46 +8,75 @@ const LEGACY_ORDERS_KEY = 'lichSuDonHang';
 const CUSTOMERS_KEY = 'hanami_customers';
 const INVENTORY_KEY = 'hanami_inventory';
 const INVENTORY_HISTORY_KEY = 'hanami_inventory_history';
-const BOOK_STORAGE_KEYS = ['hanami_books', 'hanami_kho', 'quanlykho_books', 'books'];
+const CLEAN_FLAG_KEY = 'hanami_cleaned_ngohoang_v1';
 
-const SAMPLE_BOOKS_DASH = [
-  { code: 'S01', name: 'Nhà Giả Kim', price: 109000, stock: 25 },
-  { code: 'S02', name: 'Cây Cam Ngọt Của Tôi', price: 120000, stock: 12 },
-  { code: 'S03', name: 'Tư Duy Nhanh Và Chậm', price: 189000, stock: 2 },
-  { code: 'S04', name: 'Đắc Nhân Tâm', price: 86000, stock: 0 },
-  { code: 'S05', name: 'Người Giàu Có Nhất Thành Babylon', price: 99000, stock: 18 },
-  { code: 'S06', name: 'Tâm Lý Học Thành Công', price: 199000, stock: 8 },
-  { code: 'S07', name: 'Tư Duy Ngược', price: 139000, stock: 14 },
-  { code: 'S08', name: '60 Đề Minh Họa Tốt Nghiệp THPT 2026', price: 199000, stock: 10 }
+const KHO_SACH_CHUAN = [
+  { id: 'ngk', name: 'Nhà giả kim', price: 109000, defaultStock: 0 },
+  { id: 'cam', name: 'Cây cam ngọt của tôi', price: 120000, defaultStock: 0 },
+  { id: 'tdnvc', name: 'Tư duy nhanh và chậm', price: 189000, defaultStock: 0 },
+  { id: 'dnt', name: 'Đắc Nhân Tâm', price: 86000, defaultStock: 0 },
+  { id: 'ngcntb', name: 'Người giàu có nhất thành Babylon', price: 99000, defaultStock: 0 },
+  { id: 'tlhtc', name: 'Tâm lý học thành công', price: 199000, defaultStock: 0 },
+  { id: 'tdn', name: 'Tư duy ngược', price: 139000, defaultStock: 0 },
+  { id: 'mhtn', name: '60 đề minh họa Tốt nghiệp THPT 2026', price: 199000, defaultStock: 0 },
+  { id: 'td', name: 'Tắt đèn', price: 75000, defaultStock: 0 },
+  { id: 'ove', name: 'Người đàn ông mang tên Ove', price: 145000, defaultStock: 0 }
 ];
 
-const SAMPLE_CUSTOMERS_25 = [
-  { id: 'KH101', name: 'Trần Minh Thư', phone: '0977889900', email: 'minhthu@gmail.com', address: '15 Trần Phú, Ba Đình, Hà Nội', joinDate: '05/12/2026' },
-  { id: 'KH102', name: 'Lê Hoàng Nam', phone: '0912345678', email: 'hoangnam@gmail.com', address: '102 Hoàng Quốc Việt, Cầu Giấy, Hà Nội', joinDate: '04/12/2026' },
-  { id: 'KH103', name: 'Phạm Bảo Trâm', phone: '0988112233', email: 'baotram@gmail.com', address: '29 Láng Hạ, Đống Đa, Hà Nội', joinDate: '03/12/2026' },
-  { id: 'KH104', name: 'Đỗ Gia Huy', phone: '0933998877', email: 'giahuy@gmail.com', address: '77 Giải Phóng, Hai Bà Trưng, Hà Nội', joinDate: '02/12/2026' },
-  { id: 'KH105', name: 'Nguyễn Lan Anh', phone: '0987654321', email: 'lananh@gmail.com', address: '12 Nguyễn Trãi, Thanh Xuân, Hà Nội', joinDate: '01/12/2026' },
-  { id: 'KH106', name: 'Vũ Quang Khải', phone: '0911223344', email: 'quangkhai@gmail.com', address: '45 Cầu Giấy, Cầu Giấy, Hà Nội', joinDate: '30/11/2026' },
-  { id: 'KH107', name: 'Bùi Thu Hà', phone: '0933445566', email: 'thuha@gmail.com', address: '88 Lê Văn Lương, Thanh Xuân, Hà Nội', joinDate: '29/11/2026' },
-  { id: 'KH108', name: 'Hoàng Minh Đức', phone: '0905112299', email: 'minhduc@gmail.com', address: '201 Kim Mã, Ba Đình, Hà Nội', joinDate: '28/11/2026' },
-  { id: 'KH109', name: 'Ngô Khánh Linh', phone: '0966778811', email: 'khanhlinh@gmail.com', address: '54 Thái Hà, Đống Đa, Hà Nội', joinDate: '27/11/2026' },
-  { id: 'KH110', name: 'Phan Quốc Bảo', phone: '0922334455', email: 'quocbao@gmail.com', address: '91 Bà Triệu, Hai Bà Trưng, Hà Nội', joinDate: '26/11/2026' },
-  { id: 'KH111', name: 'Đặng Phương Thảo', phone: '0904112233', email: 'phuongthao@gmail.com', address: '23 Phan Đình Phùng, Ba Đình, Hà Nội', joinDate: '25/11/2026' },
-  { id: 'KH112', name: 'Trịnh Anh Tuấn', phone: '0916778899', email: 'anhtuan@gmail.com', address: '68 Xuân Thủy, Cầu Giấy, Hà Nội', joinDate: '24/11/2026' },
-  { id: 'KH113', name: 'Võ Ngọc Mai', phone: '0983224466', email: 'ngocmai@gmail.com', address: '19 Chùa Bộc, Đống Đa, Hà Nội', joinDate: '23/11/2026' },
-  { id: 'KH114', name: 'Lý Thanh Tùng', phone: '0945667788', email: 'thanhtung@gmail.com', address: '114 Minh Khai, Hai Bà Trưng, Hà Nội', joinDate: '22/11/2026' },
-  { id: 'KH115', name: 'Đinh Mỹ Duyên', phone: '0971223388', email: 'myduyen@gmail.com', address: '42 Khuất Duy Tiến, Thanh Xuân, Hà Nội', joinDate: '21/11/2026' },
-  { id: 'KH116', name: 'Mai Hữu Nghĩa', phone: '0938119922', email: 'huunghia@gmail.com', address: '79 Nguyễn Chí Thanh, Đống Đa, Hà Nội', joinDate: '20/11/2026' },
-  { id: 'KH117', name: 'Hồ Thảo Vy', phone: '0962445577', email: 'thaovy@gmail.com', address: '11 Đội Cấn, Ba Đình, Hà Nội', joinDate: '19/11/2026' },
-  { id: 'KH118', name: 'Dương Đức Anh', phone: '0919336699', email: 'ducanh@gmail.com', address: '156 Trần Duy Hưng, Cầu Giấy, Hà Nội', joinDate: '18/11/2026' },
-  { id: 'KH119', name: 'Tạ Kim Ngân', phone: '0985661144', email: 'kimngan@gmail.com', address: '37 Tôn Đức Thắng, Đống Đa, Hà Nội', joinDate: '17/11/2026' },
-  { id: 'KH120', name: 'Hà Văn Lâm', phone: '0909887766', email: 'vanlam@gmail.com', address: '83 Lò Đúc, Hai Bà Trưng, Hà Nội', joinDate: '16/11/2026' },
-  { id: 'KH121', name: 'Chu Hải Yến', phone: '0974553311', email: 'haiyen@gmail.com', address: '52 Ngụy Như Kon Tum, Thanh Xuân, Hà Nội', joinDate: '15/11/2026' },
-  { id: 'KH122', name: 'Cao Minh Khoa', phone: '0931772266', email: 'minhkhoa@gmail.com', address: '205 Giảng Võ, Ba Đình, Hà Nội', joinDate: '14/11/2026' },
-  { id: 'KH123', name: 'Kiều Bích Ngọc', phone: '0968115599', email: 'bichngoc@gmail.com', address: '94 Ô Chợ Dừa, Đống Đa, Hà Nội', joinDate: '13/11/2026' },
-  { id: 'KH124', name: 'Lâm Thành Đạt', phone: '0927448800', email: 'thanhdat@gmail.com', address: '129 Bạch Mai, Hai Bà Trưng, Hà Nội', joinDate: '12/11/2026' },
-  { id: 'KH125', name: 'Phùng Tú Linh', phone: '0981993377', email: 'tulin@gmail.com', address: '61 Lê Trọng Tấn, Thanh Xuân, Hà Nội', joinDate: '11/11/2026' }
-];
+const MAP_MA_CU_SANG_KHO = {
+  S01: 'ngk',
+  S02: 'cam',
+  S03: 'tdnvc',
+  S04: 'dnt',
+  S05: 'ngcntb',
+  S06: 'tlhtc',
+  S07: 'tdn',
+  S08: 'mhtn'
+};
+
+function parseJSONArray(key) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || 'null');
+    return Array.isArray(raw) ? raw : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function parseJSONObject(key) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || '{}');
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+// Tự xóa đơn mẫu / đơn Ngô Việt Hoàng bị kẹt sẵn từ trước một lần duy nhất
+(function donSachDuLieuCuMotLan() {
+  if (localStorage.getItem(CLEAN_FLAG_KEY) === '1') return;
+
+  const orders = parseJSONArray(ORDERS_KEY);
+  const legacy = parseJSONArray(LEGACY_ORDERS_KEY);
+  const isMockOrder = o => {
+    if (!o || typeof o !== 'object') return false;
+    const name = String(o.customerName || o.khachHang?.hoTen || '').trim().toLowerCase();
+    const idNum = parseInt(String(o.id || o.maDon || '').replace(/\D+/g, ''), 10);
+    return name === 'ngô việt hoàng' || (Number.isFinite(idNum) && idNum >= 1001 && idNum <= 1057);
+  };
+
+  if (orders.some(isMockOrder) || legacy.some(isMockOrder)) {
+    const locOrders = orders.filter(o => !isMockOrder(o));
+    const locLegacy = legacy.filter(o => !isMockOrder(o));
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(locOrders));
+    localStorage.setItem(LEGACY_ORDERS_KEY, JSON.stringify(locLegacy));
+    if (locOrders.length === 0 && locLegacy.length === 0) {
+      localStorage.removeItem(CUSTOMERS_KEY);
+    }
+  }
+
+  localStorage.setItem(CLEAN_FLAG_KEY, '1');
+})();
 
 function onlyDateVN(input) {
   if (!input) return new Date().toLocaleDateString('vi-VN');
@@ -72,187 +101,202 @@ function tinhHangThe(totalSpent) {
   return 'Silver';
 }
 
-function parseJSONArray(key) {
-  try {
-    const raw = JSON.parse(localStorage.getItem(key) || 'null');
-    return Array.isArray(raw) ? raw : null;
-  } catch (e) {
-    return null;
-  }
+function chuanHoaMaSachKho(rawCode, rawName) {
+  const code = String(rawCode || '').trim();
+  const upper = code.toUpperCase();
+  if (MAP_MA_CU_SANG_KHO[upper]) return MAP_MA_CU_SANG_KHO[upper];
+
+  const lowerCode = code.toLowerCase();
+  const byId = KHO_SACH_CHUAN.find(b => b.id.toLowerCase() === lowerCode);
+  if (byId) return byId.id;
+
+  const lowerName = String(rawName || '').trim().toLowerCase();
+  const byName = KHO_SACH_CHUAN.find(b => b.name.toLowerCase() === lowerName);
+  if (byName) return byName.id;
+
+  return lowerCode || lowerName;
 }
 
-function parseJSONObject(key) {
-  try {
-    const raw = JSON.parse(localStorage.getItem(key) || '{}');
-    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  } catch (e) {
-    return {};
-  }
-}
-
-function layTonKhoTungSach() {
+function layKhoObjChuan() {
   const invObj = parseJSONObject(INVENTORY_KEY);
-  const hasInv = Object.keys(invObj).length > 0;
-  const bookList = BOOK_STORAGE_KEYS.map(k => parseJSONArray(k)).find(arr => Array.isArray(arr) && arr.length > 0) || [];
-
-  const mapByCode = {};
-  const mapByName = {};
-
-  SAMPLE_BOOKS_DASH.forEach(b => {
-    const qty = hasInv ? Number(invObj[b.code] ?? invObj[b.name] ?? b.stock) : Number(b.stock);
-    mapByCode[b.code.toUpperCase()] = qty;
-    mapByName[b.name.toLowerCase()] = qty;
+  const nextObj = { ...invObj };
+  KHO_SACH_CHUAN.forEach(b => {
+    if (nextObj[b.id] === undefined) {
+      nextObj[b.id] = Number(b.defaultStock) || 0;
+    }
   });
+  return nextObj;
+}
 
-  bookList.forEach(b => {
-    const code = String(b.code || b.id || b.maSach || '').trim().toUpperCase();
-    const name = String(b.name || b.bookName || b.title || '').trim().toLowerCase();
-    const qty = hasInv && code && invObj[code] !== undefined
-      ? Number(invObj[code])
-      : Number(b.stock ?? b.quantity ?? b.soLuong ?? b.tonKho ?? 10);
-    if (code) mapByCode[code] = qty;
-    if (name) mapByName[name] = qty;
-  });
-
-  return { mapByCode, mapByName, hasInv, invObj };
+function layTongSoSachKho() {
+  const invObj = layKhoObjChuan();
+  return Object.values(invObj).reduce((sum, v) => sum + (Number(v) || 0), 0);
 }
 
 function layTonKhoCuaItem(item) {
-  const { mapByCode, mapByName } = layTonKhoTungSach();
-  const code = String(item.bookCode || item.maSach || '').trim().toUpperCase();
-  const name = String(item.bookName || item.name || '').trim().toLowerCase();
-  if (code && mapByCode[code] !== undefined) return Number(mapByCode[code]) || 0;
-  if (name && mapByName[name] !== undefined) return Number(mapByName[name]) || 0;
-  return 10;
+  const invObj = layKhoObjChuan();
+  const khoId = chuanHoaMaSachKho(item.bookCode || item.maSach || item.code, item.bookName || item.name);
+  if (khoId && invObj[khoId] !== undefined) {
+    return Number(invObj[khoId]) || 0;
+  }
+  return 0;
 }
 
 function truTonKhoKhiDuyet(order) {
-  const { invObj } = layTonKhoTungSach();
-  const nextInv = { ...invObj };
-  SAMPLE_BOOKS_DASH.forEach(b => {
-    if (nextInv[b.code] === undefined) nextInv[b.code] = b.stock;
-  });
-
+  const invObj = layKhoObjChuan();
   (order.items || []).forEach(it => {
     const qty = Number(it.qty) || 1;
-    let code = String(it.bookCode || it.maSach || '').trim().toUpperCase();
-    if (!code) {
-      const found = SAMPLE_BOOKS_DASH.find(b => b.name.toLowerCase() === String(it.bookName || '').trim().toLowerCase());
-      if (found) code = found.code;
-    }
-    if (code) {
-      nextInv[code] = Math.max(0, (Number(nextInv[code]) || 0) - qty);
+    const khoId = chuanHoaMaSachKho(it.bookCode || it.maSach || it.code, it.bookName || it.name);
+    if (khoId) {
+      invObj[khoId] = Math.max(0, (Number(invObj[khoId]) || 0) - qty);
     }
   });
-
-  localStorage.setItem(INVENTORY_KEY, JSON.stringify(nextInv));
+  localStorage.setItem(INVENTORY_KEY, JSON.stringify(invObj));
   window.dispatchEvent(new CustomEvent('hanami:inventory-updated'));
 }
 
-function tao57DonMauDash() {
-  const list = [];
-  for (let i = 0; i < 57; i++) {
-    const orderNum = 1001 + i;
-    const cus = SAMPLE_CUSTOMERS_25[i % SAMPLE_CUSTOMERS_25.length];
-    const b1 = SAMPLE_BOOKS_DASH[i % SAMPLE_BOOKS_DASH.length];
-    const b2 = SAMPLE_BOOKS_DASH[(i + 3) % SAMPLE_BOOKS_DASH.length];
-    const qty1 = (i % 3) + 1;
-    const qty2 = (i % 2) + 1;
-    const items = i % 2 === 0
-      ? [{ bookCode: b1.code, bookName: b1.name, qty: qty1, price: b1.price }]
-      : [
-          { bookCode: b1.code, bookName: b1.name, qty: qty1, price: b1.price },
-          { bookCode: b2.code, bookName: b2.name, qty: qty2, price: b2.price }
-        ];
-    const totalAmount = items.reduce((s, it) => s + it.qty * it.price, 0);
-    const day = String((i % 28) + 1).padStart(2, '0');
-    const month = i < 20 ? '11' : '12';
-    const paymentMethod = i % 2 === 0 ? 'Chuyển khoản' : 'COD';
-
-    let status = 'Hoàn thành';
-    let reviewed = true;
-
-    // 4 đơn chờ duyệt với các tình huống dễ test:
-    // DH1054: Đủ hàng (1 món)
-    // DH1055: Đủ hàng (2 món)
-    // DH1056: Thiếu hàng (đặt 5 Tư Duy Nhanh Và Chậm, kho chỉ có 2)
-    // DH1057: Hết hàng (đặt 2 Đắc Nhân Tâm, kho có 0)
-    if (i === 53) {
-      status = 'Chờ xác nhận';
-      reviewed = false;
-      items.splice(0, items.length, { bookCode: 'S01', bookName: 'Nhà Giả Kim', qty: 2, price: 109000 });
-    } else if (i === 54) {
-      status = 'Chờ xác nhận';
-      reviewed = false;
-      items.splice(0, items.length,
-        { bookCode: 'S02', bookName: 'Cây Cam Ngọt Của Tôi', qty: 1, price: 120000 },
-        { bookCode: 'S05', bookName: 'Người Giàu Có Nhất Thành Babylon', qty: 2, price: 99000 }
-      );
-    } else if (i === 55) {
-      status = 'Chờ xác nhận';
-      reviewed = false;
-      items.splice(0, items.length,
-        { bookCode: 'S03', bookName: 'Tư Duy Nhanh Và Chậm', qty: 5, price: 189000 }
-      );
-    } else if (i === 56) {
-      status = 'Chờ xác nhận';
-      reviewed = false;
-      items.splice(0, items.length,
-        { bookCode: 'S04', bookName: 'Đắc Nhân Tâm', qty: 2, price: 86000 }
-      );
-    } else if (i % 9 === 0) {
-      status = 'Đã hủy';
-    } else if (i % 4 === 0) {
-      status = 'Đang giao';
+function layMaDonTiepTheo(orders) {
+  let maxNum = 1000;
+  orders.forEach(o => {
+    const m = String(o.id || '').replace(/^#/, '').match(/^DH(\d+)$/i);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (!Number.isNaN(n) && n > maxNum) maxNum = n;
     }
-
-    list.push({
-      id: 'DH' + orderNum,
-      customerName: cus.name,
-      phone: cus.phone,
-      email: cus.email,
-      address: cus.address,
-      date: `${day}/${month}/2026`,
-      paymentMethod,
-      status,
-      reviewed,
-      items,
-      totalAmount: items.reduce((s, it) => s + it.qty * it.price, 0)
-    });
-  }
-  return list.reverse();
+  });
+  return 'DH' + (maxNum + 1);
 }
 
-function xayDungKhachHang25TuDon(orders, existingCustomers = []) {
-  const map = new Map();
-  SAMPLE_CUSTOMERS_25.forEach(c => {
-    map.set(c.name.trim().toLowerCase(), { ...c, totalSpent: 0, rank: 'Silver', history: [] });
+function taoChuKyDon(order) {
+  const cus = String(order.customerName || '').trim().toLowerCase();
+  const dt = onlyDateVN(order.date);
+  const amt = Number(order.totalAmount) || 0;
+  const rawId = String(order.id || '').replace(/^#/, '').trim().toUpperCase();
+  return rawId ? `ID:${rawId}` : `SIG:${cus}|${dt}|${amt}`;
+}
+
+function dongBoDonHangMoi() {
+  let orders = parseJSONArray(ORDERS_KEY).map(o => {
+    const status = o.status || 'Chờ xác nhận';
+    const reviewed = typeof o.reviewed === 'boolean' ? o.reviewed : status !== 'Chờ xác nhận';
+    const normalizedItems = (o.items || []).map(it => {
+      const khoId = chuanHoaMaSachKho(it.bookCode || it.maSach || it.code, it.bookName || it.name);
+      const bookObj = KHO_SACH_CHUAN.find(b => b.id === khoId);
+      return {
+        ...it,
+        bookCode: khoId || it.bookCode,
+        bookName: bookObj ? bookObj.name : (it.bookName || 'Sách Hanami')
+      };
+    });
+
+    return {
+      ...o,
+      id: String(o.id || '').replace(/^#/, '').trim().toUpperCase(),
+      date: onlyDateVN(o.date),
+      paymentMethod: mapPaymentMethod(o.paymentMethod),
+      status,
+      reviewed,
+      items: normalizedItems
+    };
   });
 
-  existingCustomers.forEach(c => {
+  const seen = new Set();
+  orders = orders.filter(o => {
+    const sig = taoChuKyDon(o);
+    if (seen.has(sig)) return false;
+    seen.add(sig);
+    return true;
+  });
+
+  const legacyOrders = parseJSONArray(LEGACY_ORDERS_KEY);
+  let changed = false;
+
+  legacyOrders.forEach(rawOrder => {
+    if (!rawOrder || typeof rawOrder !== 'object') return;
+    const kh = rawOrder.khachHang || {};
+    const cusName = String(kh.hoTen || rawOrder.customerName || '').trim();
+    if (!cusName) return;
+
+    const orderDate = onlyDateVN(rawOrder.ngayDat || rawOrder.date);
+    const items = Array.isArray(rawOrder.sanPham)
+      ? rawOrder.sanPham.map(sp => {
+          const khoId = chuanHoaMaSachKho(sp.bookCode || sp.maSach || sp.id, sp.ten || sp.tenSach || sp.name);
+          const bookObj = KHO_SACH_CHUAN.find(b => b.id === khoId);
+          return {
+            bookCode: khoId || 'ngk',
+            bookName: bookObj ? bookObj.name : (sp.ten || sp.tenSach || sp.name || 'Sách Hanami'),
+            qty: Number(sp.soLuong || sp.qty || 1),
+            price: Number(sp.gia || sp.price || bookObj?.price || 0)
+          };
+        })
+      : [];
+
+    const totalAmount = Number(
+      rawOrder.tongThanhToan ?? rawOrder.totalAmount ?? items.reduce((s, it) => s + it.qty * it.price, 0)
+    );
+    const rawId = String(rawOrder.id || rawOrder.maDon || '').replace(/^#/, '').trim().toUpperCase();
+    const candidateId = rawId && /^DH\d+$/i.test(rawId) ? rawId : layMaDonTiepTheo(orders);
+
+    const byId = rawId && orders.some(o => String(o.id).toUpperCase() === rawId);
+    const byContent = orders.some(
+      o =>
+        String(o.customerName || '').trim().toLowerCase() === cusName.toLowerCase() &&
+        onlyDateVN(o.date) === orderDate &&
+        (Number(o.totalAmount) || 0) === totalAmount
+    );
+
+    if (!byId && !byContent) {
+      const newOrder = {
+        id: candidateId,
+        customerName: cusName,
+        phone: kh.soDienThoai || rawOrder.phone || '',
+        email: kh.email || rawOrder.email || '',
+        address: kh.diaChi || rawOrder.address || 'Chưa cập nhật',
+        note: kh.ghiChu || rawOrder.note || '',
+        date: orderDate,
+        paymentMethod: mapPaymentMethod(rawOrder.phuongThucThanhToan || rawOrder.paymentMethod),
+        status: 'Chờ xác nhận',
+        reviewed: false,
+        items,
+        totalAmount
+      };
+      orders.unshift(newOrder);
+      seen.add(taoChuKyDon(newOrder));
+      changed = true;
+    }
+  });
+
+  if (changed) {
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+  }
+  return orders;
+}
+
+function dongBoKhachHang(orders) {
+  const existing = parseJSONArray(CUSTOMERS_KEY);
+  const map = new Map();
+
+  existing.forEach(c => {
     const key = String(c.name || '').trim().toLowerCase();
     if (!key) return;
-    if (!map.has(key)) {
-      map.set(key, {
-        id: c.id || `KH${101 + map.size}`,
-        name: c.name,
-        phone: c.phone || '—',
-        email: c.email || '—',
-        address: c.address || 'Chưa cập nhật',
-        joinDate: onlyDateVN(c.joinDate),
-        totalSpent: 0,
-        rank: 'Silver',
-        history: []
-      });
-    } else {
-      map.get(key).joinDate = onlyDateVN(c.joinDate || map.get(key).joinDate);
-    }
+    map.set(key, {
+      id: c.id || `KH${101 + map.size}`,
+      name: c.name,
+      phone: c.phone || '—',
+      email: c.email || '—',
+      address: c.address || 'Chưa cập nhật',
+      joinDate: onlyDateVN(c.joinDate),
+      totalSpent: 0,
+      rank: 'Silver',
+      history: []
+    });
   });
 
   orders.forEach(o => {
     if (!o || o.status === 'Đã hủy') return;
     const key = String(o.customerName || '').trim().toLowerCase();
     if (!key) return;
+
     if (!map.has(key)) {
       map.set(key, {
         id: `KH${101 + map.size}`,
@@ -266,121 +310,17 @@ function xayDungKhachHang25TuDon(orders, existingCustomers = []) {
         history: []
       });
     }
+
     const hv = map.get(key);
     const amt = Number(o.totalAmount) || 0;
     if (!hv.history.some(h => String(h.orderId) === String(o.id))) {
-      hv.history.push({ orderId: o.id, date: onlyDateVN(o.date), total: amt });
+      hv.history.unshift({ orderId: o.id, date: onlyDateVN(o.date), total: amt });
       hv.totalSpent += amt;
       hv.rank = tinhHangThe(hv.totalSpent);
     }
   });
 
-  return Array.from(map.values()).map(hv => ({ ...hv, history: [...hv.history].reverse() }));
-}
-
-const DEFAULT_ORDERS = tao57DonMauDash();
-const DEFAULT_CUSTOMERS = xayDungKhachHang25TuDon(DEFAULT_ORDERS);
-
-function layTongSoSachKho() {
-  const { mapByCode } = layTonKhoTungSach();
-  return Object.values(mapByCode).reduce((sum, v) => sum + (Number(v) || 0), 0);
-}
-
-function laySoLuongXuatKho() {
-  const history = parseJSONArray(INVENTORY_HISTORY_KEY) || [];
-  return history
-    .filter(item => item && item.loai === 'Xuất kho')
-    .reduce((sum, item) => sum + (Number(item.soLuong) || 0), 0);
-}
-
-function layMaDonTiepTheo(orders) {
-  let maxNum = 1057;
-  orders.forEach(o => {
-    const m = String(o.id || '').replace(/^#/, '').match(/^DH(\d+)$/i);
-    if (m) {
-      const n = parseInt(m[1], 10);
-      if (!Number.isNaN(n) && n > maxNum) maxNum = n;
-    }
-  });
-  return 'DH' + (maxNum + 1);
-}
-
-function dongBoDonHangMoi() {
-  let orders = parseJSONArray(ORDERS_KEY);
-  if (!orders || orders.length === 0) {
-    orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
-    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-  }
-
-  orders = orders.map(o => {
-    const status = o.status || 'Chờ xác nhận';
-    const reviewed = typeof o.reviewed === 'boolean' ? o.reviewed : status !== 'Chờ xác nhận';
-    return {
-      ...o,
-      id: String(o.id || '').replace(/^#/, '').toUpperCase(),
-      date: onlyDateVN(o.date),
-      paymentMethod: mapPaymentMethod(o.paymentMethod),
-      status,
-      reviewed
-    };
-  });
-
-  const legacyOrders = parseJSONArray(LEGACY_ORDERS_KEY) || [];
-  let changed = false;
-
-  legacyOrders.forEach((rawOrder, idx) => {
-    const kh = rawOrder.khachHang || {};
-    const cusName = kh.hoTen || rawOrder.customerName || 'Khách hàng mới';
-    const orderDate = onlyDateVN(rawOrder.ngayDat || rawOrder.date);
-    const items = Array.isArray(rawOrder.sanPham)
-      ? rawOrder.sanPham.map((sp, i) => ({
-          bookCode: sp.bookCode || sp.maSach || `S${String(i + 1).padStart(2, '0')}`,
-          bookName: sp.ten || sp.tenSach || sp.name || 'Sách Hanami',
-          qty: Number(sp.soLuong || sp.qty || 1),
-          price: Number(sp.gia || sp.price || 0)
-        }))
-      : [];
-
-    const totalAmount = Number(
-      rawOrder.tongThanhToan ?? rawOrder.totalAmount ?? items.reduce((s, it) => s + it.qty * it.price, 0)
-    );
-    const rawId = String(rawOrder.id || rawOrder.maDon || '').replace(/^#/, '').trim().toUpperCase();
-
-    const isDup = orders.some(
-      o =>
-        (rawId && String(o.id).toUpperCase() === rawId) ||
-        (String(o.customerName).toLowerCase() === String(cusName).toLowerCase() &&
-          o.date === orderDate &&
-          Number(o.totalAmount) === totalAmount &&
-          idx < 5)
-    );
-
-    if (!isDup) {
-      orders.unshift({
-        id: rawId && /^DH\d+$/i.test(rawId) ? rawId : layMaDonTiepTheo(orders),
-        customerName: cusName,
-        phone: kh.soDienThoai || rawOrder.phone || '',
-        email: kh.email || rawOrder.email || '',
-        address: kh.diaChi || rawOrder.address || 'Chưa cập nhật',
-        note: kh.ghiChu || rawOrder.note || '',
-        date: orderDate,
-        paymentMethod: mapPaymentMethod(rawOrder.phuongThucThanhToan || rawOrder.paymentMethod),
-        status: 'Chờ xác nhận',
-        reviewed: false,
-        items,
-        totalAmount
-      });
-      changed = true;
-    }
-  });
-
-  if (changed) localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-  return orders;
-}
-
-function dongBoKhachHang(orders) {
-  const existing = parseJSONArray(CUSTOMERS_KEY) || DEFAULT_CUSTOMERS;
-  const synced = xayDungKhachHang25TuDon(orders, existing);
+  const synced = Array.from(map.values());
   localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(synced));
   return synced;
 }
@@ -448,7 +388,6 @@ function renderChart(type, orders) {
   });
 }
 
-// Modal xem chi tiết đơn + kiểm tra tồn kho trước khi duyệt/từ chối
 function ensureOrderCheckModal() {
   if (document.getElementById('orderCheckModal')) return;
   const wrap = document.createElement('div');
@@ -475,6 +414,7 @@ window.xemVaKiemTraDon = function (orderId) {
   const order = orders.find(o => String(o.id) === String(orderId));
   if (!order) return;
 
+  const totalInventoryNow = layTongSoSachKho();
   const items = Array.isArray(order.items) ? order.items : [];
   let allEnough = true;
 
@@ -509,7 +449,7 @@ window.xemVaKiemTraDon = function (orderId) {
   document.getElementById('ocBody').innerHTML = `
     <div style="background:#f8fafc;padding:10px 12px;border-radius:8px;margin-bottom:10px;">
       <div><strong>Ngày đặt:</strong> ${onlyDateVN(order.date)} — <strong>Thanh toán:</strong> ${mapPaymentMethod(order.paymentMethod)}</div>
-      <div><strong>SĐT:</strong> ${order.phone || '—'} — <strong>Tổng tiền:</strong> <strong>${Number(order.totalAmount || 0).toLocaleString('vi-VN')}đ</strong></div>
+      <div><strong>Tổng tồn kho hệ thống:</strong> <strong>${totalInventoryNow}</strong> cuốn — <strong>Tổng tiền:</strong> <strong>${Number(order.totalAmount || 0).toLocaleString('vi-VN')}đ</strong></div>
     </div>
     <table style="width:100%;border-collapse:collapse;">
       <thead>
@@ -564,7 +504,6 @@ function renderAllDashboard() {
   const orders = dongBoDonHangMoi();
   const customers = dongBoKhachHang(orders);
   const totalBooks = layTongSoSachKho();
-  const exportedQty = laySoLuongXuatKho();
 
   const validOrders = orders.filter(o => o.status !== 'Đã hủy');
   const totalRevenue = validOrders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
@@ -581,11 +520,6 @@ function renderAllDashboard() {
       bookSalesMap[name] = (bookSalesMap[name] || 0) + (Number(it.qty) || 1);
     });
   });
-
-  if (exportedQty > 0 && Object.keys(bookSalesMap).length > 0) {
-    const firstKey = Object.keys(bookSalesMap)[0];
-    bookSalesMap[firstKey] += exportedQty;
-  }
 
   const topBooks = Object.keys(bookSalesMap)
     .map(name => ({ name, sold: bookSalesMap[name] }))

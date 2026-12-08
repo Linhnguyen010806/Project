@@ -3,21 +3,24 @@ if (admin) {
   document.getElementById('adminName').textContent = 'Xin chào, ' + admin.name;
 }
 
-const DON_HANG_KEY = 'hanami_orders';
-const KH_KEY = 'hanami_customers';
+const ORDERS_KEY = 'hanami_orders';
+const CUSTOMERS_KEY = 'hanami_customers';
+const INVENTORY_KEY = 'hanami_inventory';
 
-const SAMPLE_BOOKS_DH = [
-  { code: 'S01', name: 'Nhà Giả Kim', price: 109000 },
-  { code: 'S02', name: 'Cây Cam Ngọt Của Tôi', price: 120000 },
-  { code: 'S03', name: 'Tư Duy Nhanh Và Chậm', price: 189000 },
-  { code: 'S04', name: 'Đắc Nhân Tâm', price: 86000 },
-  { code: 'S05', name: 'Người Giàu Có Nhất Thành Babylon', price: 99000 },
-  { code: 'S06', name: 'Tâm Lý Học Thành Công', price: 199000 },
-  { code: 'S07', name: 'Tư Duy Ngược', price: 139000 },
-  { code: 'S08', name: '60 Đề Minh Họa Tốt Nghiệp THPT 2026', price: 199000 }
+const SACH_THEO_KHO = [
+  { id: 'ngk', name: 'Nhà giả kim', price: 109000 },
+  { id: 'cam', name: 'Cây cam ngọt của tôi', price: 120000 },
+  { id: 'tdnvc', name: 'Tư duy nhanh và chậm', price: 189000 },
+  { id: 'dnt', name: 'Đắc Nhân Tâm', price: 86000 },
+  { id: 'ngcntb', name: 'Người giàu có nhất thành Babylon', price: 99000 },
+  { id: 'tlhtc', name: 'Tâm lý học thành công', price: 199000 },
+  { id: 'tdn', name: 'Tư duy ngược', price: 139000 },
+  { id: 'mhtn', name: '60 đề minh họa Tốt nghiệp THPT 2026', price: 199000 },
+  { id: 'td', name: 'Tắt đèn', price: 75000 },
+  { id: 'ove', name: 'Người đàn ông mang tên Ove', price: 145000 }
 ];
 
-const SAMPLE_CUSTOMERS_DH = [
+const CUSTOMERS_25 = [
   { name: 'Trần Minh Thư', phone: '0977889900', email: 'minhthu@gmail.com', address: '15 Trần Phú, Ba Đình, Hà Nội' },
   { name: 'Lê Hoàng Nam', phone: '0912345678', email: 'hoangnam@gmail.com', address: '102 Hoàng Quốc Việt, Cầu Giấy, Hà Nội' },
   { name: 'Phạm Bảo Trâm', phone: '0988112233', email: 'baotram@gmail.com', address: '29 Láng Hạ, Đống Đa, Hà Nội' },
@@ -27,23 +30,61 @@ const SAMPLE_CUSTOMERS_DH = [
   { name: 'Bùi Thu Hà', phone: '0933445566', email: 'thuha@gmail.com', address: '88 Lê Văn Lương, Thanh Xuân, Hà Nội' },
   { name: 'Hoàng Minh Đức', phone: '0905112299', email: 'minhduc@gmail.com', address: '201 Kim Mã, Ba Đình, Hà Nội' },
   { name: 'Ngô Khánh Linh', phone: '0966778811', email: 'khanhlinh@gmail.com', address: '54 Thái Hà, Đống Đa, Hà Nội' },
-  { name: 'Phan Quốc Bảo', phone: '0922334455', email: 'quocbao@gmail.com', address: '91 Bà Triệu, Hai Bà Trưng, Hà Nội' }
+  { name: 'Phan Quốc Bảo', phone: '0922334455', email: 'quocbao@gmail.com', address: '91 Bà Triệu, Hai Bà Trưng, Hà Nội' },
+  { name: 'Đặng Phương Thảo', phone: '0904112233', email: 'phuongthao@gmail.com', address: '23 Phan Đình Phùng, Ba Đình, Hà Nội' },
+  { name: 'Trịnh Anh Tuấn', phone: '0916778899', email: 'anhtuan@gmail.com', address: '68 Xuân Thủy, Cầu Giấy, Hà Nội' },
+  { name: 'Võ Ngọc Mai', phone: '0983224466', email: 'ngocmai@gmail.com', address: '19 Chùa Bộc, Đống Đa, Hà Nội' },
+  { name: 'Lý Thanh Tùng', phone: '0945667788', email: 'thanhtung@gmail.com', address: '114 Minh Khai, Hai Bà Trưng, Hà Nội' },
+  { name: 'Đinh Mỹ Duyên', phone: '0971223388', email: 'myduyen@gmail.com', address: '42 Khuất Duy Tiến, Thanh Xuân, Hà Nội' },
+  { name: 'Mai Hữu Nghĩa', phone: '0938119922', email: 'huunghia@gmail.com', address: '79 Nguyễn Chí Thanh, Đống Đa, Hà Nội' },
+  { name: 'Hồ Thảo Vy', phone: '0962445577', email: 'thaovy@gmail.com', address: '11 Đội Cấn, Ba Đình, Hà Nội' },
+  { name: 'Dương Đức Anh', phone: '0919336699', email: 'ducanh@gmail.com', address: '156 Trần Duy Hưng, Cầu Giấy, Hà Nội' },
+  { name: 'Tạ Kim Ngân', phone: '0985661144', email: 'kimngan@gmail.com', address: '37 Tôn Đức Thắng, Đống Đa, Hà Nội' },
+  { name: 'Hà Văn Lâm', phone: '0909887766', email: 'vanlam@gmail.com', address: '83 Lò Đúc, Hai Bà Trưng, Hà Nội' },
+  { name: 'Chu Hải Yến', phone: '0974553311', email: 'haiyen@gmail.com', address: '52 Ngụy Như Kon Tum, Thanh Xuân, Hà Nội' },
+  { name: 'Cao Minh Khoa', phone: '0931772266', email: 'minhkhoa@gmail.com', address: '205 Giảng Võ, Ba Đình, Hà Nội' },
+  { name: 'Kiều Bích Ngọc', phone: '0968115599', email: 'bichngoc@gmail.com', address: '94 Ô Chợ Dừa, Đống Đa, Hà Nội' },
+  { name: 'Lâm Thành Đạt', phone: '0927448800', email: 'thanhdat@gmail.com', address: '129 Bạch Mai, Hai Bà Trưng, Hà Nội' },
+  { name: 'Phùng Tú Linh', phone: '0981993377', email: 'tulin@gmail.com', address: '61 Lê Trọng Tấn, Thanh Xuân, Hà Nội' }
 ];
 
-function tao57DonMauDH() {
+function onlyDateVN(input) {
+  if (!input) return new Date().toLocaleDateString('vi-VN');
+  const str = String(input).trim();
+  if (str.includes(',')) {
+    const parts = str.split(',');
+    return parts[parts.length - 1].trim();
+  }
+  const spaceIdx = str.indexOf(' ');
+  return spaceIdx > -1 ? str.slice(spaceIdx + 1).trim() : str;
+}
+
+function mapPaymentMethod(method) {
+  if (method === 'bank' || method === 'Chuyển khoản') return 'Chuyển khoản';
+  return 'COD';
+}
+
+function tinhHangThe(totalSpent) {
+  const spent = Number(totalSpent) || 0;
+  if (spent > 5000000) return 'Diamond';
+  if (spent >= 2000000) return 'Gold';
+  return 'Silver';
+}
+
+function tao57DonMau() {
   const list = [];
   for (let i = 0; i < 57; i++) {
     const orderNum = 1001 + i;
-    const cus = SAMPLE_CUSTOMERS_DH[i % SAMPLE_CUSTOMERS_DH.length];
-    const b1 = SAMPLE_BOOKS_DH[i % SAMPLE_BOOKS_DH.length];
-    const b2 = SAMPLE_BOOKS_DH[(i + 3) % SAMPLE_BOOKS_DH.length];
+    const cus = CUSTOMERS_25[i % CUSTOMERS_25.length];
+    const b1 = SACH_THEO_KHO[i % SACH_THEO_KHO.length];
+    const b2 = SACH_THEO_KHO[(i + 3) % SACH_THEO_KHO.length];
     const qty1 = (i % 3) + 1;
     const qty2 = (i % 2) + 1;
     const items = i % 2 === 0
-      ? [{ bookCode: b1.code, bookName: b1.name, qty: qty1, price: b1.price }]
+      ? [{ bookCode: b1.id, bookName: b1.name, qty: qty1, price: b1.price }]
       : [
-          { bookCode: b1.code, bookName: b1.name, qty: qty1, price: b1.price },
-          { bookCode: b2.code, bookName: b2.name, qty: qty2, price: b2.price }
+          { bookCode: b1.id, bookName: b1.name, qty: qty1, price: b1.price },
+          { bookCode: b2.id, bookName: b2.name, qty: qty2, price: b2.price }
         ];
     const totalAmount = items.reduce((s, it) => s + it.qty * it.price, 0);
     const day = String((i % 28) + 1).padStart(2, '0');
@@ -78,212 +119,122 @@ function tao57DonMauDH() {
   return list.reverse();
 }
 
-const DEFAULT_ORDERS_DH = tao57DonMauDH();
-
-function onlyDateVN(input) {
-  if (!input) return new Date().toLocaleDateString('vi-VN');
-  const str = String(input).trim();
-  if (str.includes(',')) {
-    const parts = str.split(',');
-    return parts[parts.length - 1].trim();
-  }
-  const spaceIdx = str.indexOf(' ');
-  return spaceIdx > -1 ? str.slice(spaceIdx + 1).trim() : str;
-}
-
-function normalizePayment(method) {
-  return method === 'Chuyển khoản' || method === 'bank' ? 'Chuyển khoản' : 'COD';
-}
-
-function layDanhSachKhoSach() {
-  const keys = ['hanami_books', 'hanami_inventory', 'hanami_kho', 'quanlykho_books', 'books'];
-  for (const key of keys) {
-    try {
-      const raw = JSON.parse(localStorage.getItem(key));
-      if (Array.isArray(raw) && raw.length > 0) return raw;
-    } catch (e) {}
-  }
-  return [];
-}
-
-function layMaSach(item, index) {
-  if (item && (item.bookCode || item.maSach || item.code)) {
-    return String(item.bookCode || item.maSach || item.code).trim();
-  }
-
-  const khoSach = layDanhSachKhoSach();
-  const tenCanTim = String(item && (item.bookName || item.name || item.title) || '').trim().toLowerCase();
-
-  if (tenCanTim && khoSach.length > 0) {
-    const found = khoSach.find(b => {
-      const tenKho = String(b.name || b.bookName || b.title || '').trim().toLowerCase();
-      return tenKho && (tenKho === tenCanTim || tenKho.includes(tenCanTim) || tenCanTim.includes(tenKho));
-    });
-    if (found) {
-      return String(found.id || found.code || found.maSach || found.sku || '').trim();
-    }
-  }
-
-  return 'S' + String(index + 1).padStart(2, '0');
-}
-
-function chuanHoaDanhSachDon(list) {
-  let maxNum = 1057;
-  list.forEach(o => {
-    const m = String(o.id || '').replace(/^#/, '').match(/^DH(\d+)$/i);
-    if (m) {
-      const n = parseInt(m[1], 10);
-      if (!Number.isNaN(n) && n > maxNum) maxNum = n;
-    }
-  });
-
-  return list.map(o => {
-    let id = String(o.id || '').replace(/^#/, '').trim();
-    if (!/^DH\d+$/i.test(id)) {
-      maxNum += 1;
-      id = 'DH' + maxNum;
-    } else {
-      id = id.toUpperCase();
-    }
-    return {
-      ...o,
-      id,
-      date: onlyDateVN(o.date),
-      paymentMethod: normalizePayment(o.paymentMethod)
-    };
-  });
-}
-
-let rawOrders = null;
+let orders = [];
 try {
-  rawOrders = JSON.parse(localStorage.getItem(DON_HANG_KEY) || 'null');
+  orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
 } catch (e) {
-  rawOrders = null;
+  orders = [];
 }
 
-let danhSachDonHang = chuanHoaDanhSachDon(
-  Array.isArray(rawOrders) && rawOrders.length > 0
-    ? rawOrders
-    : JSON.parse(JSON.stringify(DEFAULT_ORDERS_DH))
-);
-
-function luuDonHang() {
-  localStorage.setItem(DON_HANG_KEY, JSON.stringify(danhSachDonHang));
-}
-luuDonHang();
-
-function tinhHangThe(totalSpent) {
-  const spent = Number(totalSpent) || 0;
-  if (spent > 5000000) return 'Diamond';
-  if (spent >= 2000000) return 'Gold';
-  return 'Silver';
+if (!Array.isArray(orders) || orders.length === 0) {
+  orders = tao57DonMau();
+  localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
 }
 
-function dongBoKhachHangTuDon(order) {
-  if (!order || order.status === 'Đã hủy') return;
+function saveOrders() {
+  localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+}
 
-  let customers = [];
+function syncCustomersFromOrders() {
+  let existing = [];
   try {
-    customers = JSON.parse(localStorage.getItem(KH_KEY) || '[]');
-    if (!Array.isArray(customers)) customers = [];
+    existing = JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || '[]');
   } catch (e) {
-    customers = [];
+    existing = [];
   }
 
-  const nameKey = String(order.customerName || '').trim().toLowerCase();
-  const phoneKey = String(order.phone || '').trim();
-  const emailKey = String(order.email || '').trim().toLowerCase();
-  const orderDate = onlyDateVN(order.date);
-
-  let hv = customers.find(c =>
-    (phoneKey && String(c.phone || '').trim() === phoneKey) ||
-    (emailKey && String(c.email || '').trim().toLowerCase() === emailKey) ||
-    (nameKey && String(c.name || '').trim().toLowerCase() === nameKey)
-  );
-
-  if (!hv) {
-    hv = {
-      id: `KH${101 + customers.length}`,
-      name: order.customerName || 'Khách hàng mới',
-      phone: order.phone || '—',
-      email: order.email || '—',
-      address: order.address || 'Chưa cập nhật',
-      joinDate: orderDate,
+  const map = new Map();
+  CUSTOMERS_25.forEach((c, idx) => {
+    map.set(c.name.trim().toLowerCase(), {
+      id: `KH${101 + idx}`,
+      name: c.name,
+      phone: c.phone,
+      email: c.email,
+      address: c.address,
+      joinDate: '01/12/2026',
       totalSpent: 0,
       rank: 'Silver',
       history: []
-    };
-    customers.push(hv);
-  } else {
-    hv.joinDate = onlyDateVN(hv.joinDate);
-  }
-
-  hv.history = Array.isArray(hv.history) ? hv.history.map(h => ({ ...h, date: onlyDateVN(h.date) })) : [];
-  if (!hv.history.some(h => String(h.orderId) === String(order.id))) {
-    hv.history.unshift({
-      orderId: order.id,
-      date: orderDate,
-      total: Number(order.totalAmount) || 0
     });
-    hv.totalSpent = (Number(hv.totalSpent) || 0) + (Number(order.totalAmount) || 0);
-    hv.rank = tinhHangThe(hv.totalSpent);
-  }
+  });
 
-  localStorage.setItem(KH_KEY, JSON.stringify(customers));
-}
+  existing.forEach(c => {
+    const key = String(c.name || '').trim().toLowerCase();
+    if (!key) return;
+    if (!map.has(key)) {
+      map.set(key, {
+        id: c.id || `KH${101 + map.size}`,
+        name: c.name,
+        phone: c.phone || '—',
+        email: c.email || '—',
+        address: c.address || 'Chưa cập nhật',
+        joinDate: onlyDateVN(c.joinDate),
+        totalSpent: 0,
+        rank: 'Silver',
+        history: []
+      });
+    } else {
+      map.get(key).joinDate = onlyDateVN(c.joinDate || map.get(key).joinDate);
+    }
+  });
 
-let donHangDangChon = null;
+  orders.forEach(o => {
+    if (!o || o.status === 'Đã hủy') return;
+    const key = String(o.customerName || '').trim().toLowerCase();
+    if (!key) return;
 
-function getDonDaXuLy() {
-  return danhSachDonHang.filter(o => o.reviewed === true || o.status !== 'Chờ xác nhận');
-}
+    if (!map.has(key)) {
+      map.set(key, {
+        id: `KH${101 + map.size}`,
+        name: o.customerName,
+        phone: o.phone || '—',
+        email: o.email || '—',
+        address: o.address || 'Chưa cập nhật',
+        joinDate: onlyDateVN(o.date),
+        totalSpent: 0,
+        rank: 'Silver',
+        history: []
+      });
+    }
 
-function capNhatKPI() {
-  const choXacNhan = danhSachDonHang.filter(o => !o.reviewed && o.status === 'Chờ xác nhận').length;
-  const daXuLy = getDonDaXuLy();
-  const dangGiao = daXuLy.filter(o => o.status === 'Đang giao').length;
-  const hoanThanh = daXuLy.filter(o => o.status === 'Hoàn thành').length;
-  const daHuy = daXuLy.filter(o => o.status === 'Đã hủy').length;
+    const hv = map.get(key);
+    const amt = Number(o.totalAmount) || 0;
+    if (!hv.history.some(h => String(h.orderId) === String(o.id))) {
+      hv.history.unshift({ orderId: o.id, date: onlyDateVN(o.date), total: amt });
+      hv.totalSpent += amt;
+      hv.rank = tinhHangThe(hv.totalSpent);
+    }
+  });
 
-  const validOrders = daXuLy.filter(o => o.status === 'Hoàn thành' || o.status === 'Đang giao');
-  const doanhThu = validOrders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
-
-  document.getElementById('kpiTongDon').textContent = daXuLy.length;
-  document.getElementById('kpiChoXacNhan').textContent = choXacNhan;
-  document.getElementById('kpiDangGiao').textContent = dangGiao;
-  document.getElementById('kpiDaHuy').textContent = daHuy;
-  document.getElementById('kpiHoanThanh').textContent = hoanThanh;
-  document.getElementById('kpiDoanhThuDon').textContent = doanhThu.toLocaleString('vi-VN') + 'đ';
+  localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(Array.from(map.values())));
 }
 
 function getStatusBadge(status) {
-  if (status === 'Hoàn thành') {
-    return `<span class="badge-rank" style="background:#dcfce7;color:#15803d;">Hoàn thành</span>`;
+  switch (status) {
+    case 'Chờ xác nhận':
+      return `<span class="badge" style="background:#fef3c7;color:#b45309;">Chờ xác nhận</span>`;
+    case 'Đang giao':
+      return `<span class="badge" style="background:#dbeafe;color:#1d4ed8;">Đang giao</span>`;
+    case 'Hoàn thành':
+      return `<span class="badge" style="background:#dcfce7;color:#15803d;">Hoàn thành</span>`;
+    case 'Đã hủy':
+      return `<span class="badge" style="background:#fee2e2;color:#b91c1c;">Đã hủy</span>`;
+    default:
+      return `<span class="badge">${status}</span>`;
   }
-  if (status === 'Đang giao') {
-    return `<span class="badge-rank" style="background:#e0f2fe;color:#0369a1;">Đang giao</span>`;
-  }
-  if (status === 'Đã hủy') {
-    return `<span class="badge-rank" style="background:#fee2e2;color:#b91c1c;">Đã hủy</span>`;
-  }
-  return `<span class="badge-rank" style="background:#fef3c7;color:#b45309;">Chờ xác nhận</span>`;
 }
 
-function renderDanhSachDon() {
+function renderOrders() {
   const tbody = document.getElementById('tblDonHang');
-  const keyword = document.getElementById('timKiemDonHang').value.trim().toLowerCase();
-  const statusFilter = document.getElementById('locTrangThaiDon').value;
-  const paymentFilter = document.getElementById('locThanhToan').value;
+  const keyword = document.getElementById('timKiemDon').value.trim().toLowerCase();
+  const statusFilter = document.getElementById('locTrangThai').value;
 
-  const daXuLy = getDonDaXuLy();
-  const filtered = daXuLy.filter(order => {
-    const pm = normalizePayment(order.paymentMethod);
-    const matchStatus = statusFilter === 'tat-ca' || order.status === statusFilter;
-    const matchPayment = paymentFilter === 'tat-ca' || pm === paymentFilter;
+  const filtered = orders.filter(o => {
+    const matchStatus = statusFilter === 'all' || o.status === statusFilter;
     const matchSearch =
-      String(order.id).toLowerCase().includes(keyword) ||
-      String(order.customerName || '').toLowerCase().includes(keyword);
-    return matchStatus && matchPayment && matchSearch;
+      String(o.id || '').toLowerCase().includes(keyword) ||
+      String(o.customerName || '').toLowerCase().includes(keyword);
+    return matchStatus && matchSearch;
   });
 
   if (filtered.length === 0) {
@@ -296,135 +247,85 @@ function renderDanhSachDon() {
       <td><strong>${o.id}</strong></td>
       <td>${o.customerName}</td>
       <td>${onlyDateVN(o.date)}</td>
-      <td>${normalizePayment(o.paymentMethod)}</td>
       <td><strong>${Number(o.totalAmount || 0).toLocaleString('vi-VN')}đ</strong></td>
+      <td>${mapPaymentMethod(o.paymentMethod)}</td>
       <td>${getStatusBadge(o.status)}</td>
       <td><button type="button" class="btn-sm" onclick="xemChiTietDon('${o.id}')">🔍 Chi tiết</button></td>
     </tr>
   `).join('');
 }
 
-let chartDonHang = null;
-let chartPie = null;
-
-function renderCharts() {
-  const daXuLy = getDonDaXuLy();
-  const defaultIds = new Set(DEFAULT_ORDERS_DH.map(o => o.id));
-  const extraCount = daXuLy.filter(o => !defaultIds.has(o.id)).length;
-  const baseSeries = [6, 8, 7, 9, 8, 7, 7 + extraCount];
-
-  const ctxLine = document.getElementById('donHangChart').getContext('2d');
-  if (chartDonHang) chartDonHang.destroy();
-
-  chartDonHang = new Chart(ctxLine, {
-    type: 'line',
-    data: {
-      labels: ['01/12', '02/12', '03/12', '04/12', '05/12', '06/12', '07/12'],
-      datasets: [{
-        label: 'Số đơn hàng',
-        data: baseSeries,
-        borderColor: '#d97706',
-        backgroundColor: 'rgba(217, 119, 6, 0.12)',
-        borderWidth: 2,
-        fill: true,
-        tension: 0.35
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-    }
-  });
-
-  const ckCount = daXuLy.filter(o => normalizePayment(o.paymentMethod) === 'Chuyển khoản').length;
-  const codCount = daXuLy.filter(o => normalizePayment(o.paymentMethod) === 'COD').length;
-
-  const ctxPie = document.getElementById('paymentPieChart').getContext('2d');
-  if (chartPie) chartPie.destroy();
-
-  chartPie = new Chart(ctxPie, {
-    type: 'doughnut',
-    data: {
-      labels: ['Chuyển khoản', 'COD'],
-      datasets: [{
-        data: [ckCount, codCount],
-        backgroundColor: ['#1e293b', '#d97706'],
-        borderWidth: 2,
-        borderColor: '#ffffff'
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: '62%',
-      plugins: { legend: { position: 'bottom' } }
-    }
-  });
-}
+let currentEditingOrderId = null;
 
 function xemChiTietDon(id) {
-  donHangDangChon = danhSachDonHang.find(o => String(o.id) === String(id));
-  if (!donHangDangChon) return;
+  const order = orders.find(o => String(o.id) === String(id));
+  if (!order) return;
 
-  document.getElementById('modalTitleDon').textContent = `Chi tiết đơn hàng ${donHangDangChon.id}`;
-  document.getElementById('selectTrangThaiModal').value =
-    donHangDangChon.status === 'Chờ xác nhận' ? 'Đang giao' : donHangDangChon.status;
+  currentEditingOrderId = order.id;
+  document.getElementById('modalTitleDon').textContent = `Chi tiết đơn hàng ${order.id}`;
+  document.getElementById('selectTrangThaiDon').value = order.status;
 
-  const items = Array.isArray(donHangDangChon.items) ? donHangDangChon.items : [];
-  const itemsHTML = items.map((item, idx) => `
-    <tr>
-      <td><strong>${layMaSach(item, idx)}</strong></td>
-      <td><strong>${item.bookName}</strong></td>
-      <td>${item.qty}</td>
-      <td>${Number(item.price || 0).toLocaleString('vi-VN')}đ</td>
-      <td><strong>${Number((item.qty || 0) * (item.price || 0)).toLocaleString('vi-VN')}đ</strong></td>
-    </tr>
-  `).join('');
+  const items = Array.isArray(order.items) ? order.items : [];
+  const itemsHTML = items.map(it => {
+    const qty = Number(it.qty) || 1;
+    const price = Number(it.price) || 0;
+    return `
+      <tr>
+        <td>${it.bookName}</td>
+        <td>${qty}</td>
+        <td>${price.toLocaleString('vi-VN')}đ</td>
+        <td><strong>${(qty * price).toLocaleString('vi-VN')}đ</strong></td>
+      </tr>
+    `;
+  }).join('');
 
   document.getElementById('noidungChiTietDon').innerHTML = `
-    <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px; line-height: 1.7;">
-      <div><strong>Khách hàng:</strong> ${donHangDangChon.customerName} — <strong>SĐT:</strong> ${donHangDangChon.phone || '—'}</div>
-      <div><strong>Email:</strong> ${donHangDangChon.email || '—'} — <strong>Thanh toán:</strong> ${normalizePayment(donHangDangChon.paymentMethod)}</div>
-      <div><strong>Ngày đặt:</strong> ${onlyDateVN(donHangDangChon.date)} — <strong>Địa chỉ:</strong> ${donHangDangChon.address}</div>
-      ${donHangDangChon.note ? `<div><strong>Ghi chú:</strong> ${donHangDangChon.note}</div>` : ''}
+    <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px; line-height: 1.75;">
+      <div><strong>Khách hàng:</strong> ${order.customerName} — <strong>SĐT:</strong> ${order.phone || '—'}</div>
+      <div><strong>Ngày đặt:</strong> ${onlyDateVN(order.date)} — <strong>Thanh toán:</strong> ${mapPaymentMethod(order.paymentMethod)}</div>
+      <div><strong>Địa chỉ:</strong> ${order.address || 'Chưa cập nhật'}</div>
     </div>
 
+    <div class="card-head" style="margin-bottom: 8px;">
+      <h3 style="font-size: 16px;">Danh sách sản phẩm</h3>
+    </div>
     <table>
       <thead>
-        <tr><th>Mã sách</th><th>Tên sách</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr>
+        <tr><th>Tên sách</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr>
       </thead>
-      <tbody>${itemsHTML}</tbody>
+      <tbody>
+        ${itemsHTML || '<tr><td colspan="4" style="text-align:center; color: var(--muted);">Không có sản phẩm</td></tr>'}
+      </tbody>
     </table>
 
-    <div style="text-align: right; font-size: 15px; margin-top: 12px;">
-      Tổng tiền: <strong style="color: var(--accent);">${Number(donHangDangChon.totalAmount || 0).toLocaleString('vi-VN')}đ</strong>
+    <div style="text-align: right; margin-top: 12px; font-size: 15px;">
+      <strong>Tổng thanh toán: <span style="color: var(--accent);">${Number(order.totalAmount || 0).toLocaleString('vi-VN')}đ</span></strong>
     </div>
   `;
 
   document.getElementById('modalChiTietDon').classList.add('open');
 }
 
+document.getElementById('btnLuuTrangThai').onclick = () => {
+  if (!currentEditingOrderId) return;
+  const order = orders.find(o => String(o.id) === String(currentEditingOrderId));
+  if (!order) return;
+
+  order.status = document.getElementById('selectTrangThaiDon').value;
+  order.reviewed = order.status !== 'Chờ xác nhận';
+  saveOrders();
+  syncCustomersFromOrders();
+  renderOrders();
+  document.getElementById('modalChiTietDon').classList.remove('open');
+  alert(`Đã cập nhật trạng thái đơn ${order.id} thành "${order.status}"!`);
+};
+
 document.getElementById('btnDongChiTietDon').onclick = () => {
   document.getElementById('modalChiTietDon').classList.remove('open');
 };
 
-document.getElementById('btnLuuTrangThaiDon').onclick = () => {
-  if (!donHangDangChon) return;
-  donHangDangChon.status = document.getElementById('selectTrangThaiModal').value;
-  donHangDangChon.reviewed = true;
-  luuDonHang();
-  dongBoKhachHangTuDon(donHangDangChon);
-  capNhatKPI();
-  renderDanhSachDon();
-  renderCharts();
-  document.getElementById('modalChiTietDon').classList.remove('open');
-};
-
-document.getElementById('timKiemDonHang').addEventListener('input', renderDanhSachDon);
-document.getElementById('locTrangThaiDon').addEventListener('change', renderDanhSachDon);
-document.getElementById('locThanhToan').addEventListener('change', renderDanhSachDon);
+document.getElementById('timKiemDon').addEventListener('input', renderOrders);
+document.getElementById('locTrangThai').addEventListener('change', renderOrders);
 
 const passModal = document.getElementById('passModal');
 document.getElementById('btnOpenPass').onclick = () => passModal.classList.add('open');
@@ -443,6 +344,5 @@ document.getElementById('passForm').onsubmit = (e) => {
   if (res.ok) setTimeout(() => passModal.classList.remove('open'), 1000);
 };
 
-capNhatKPI();
-renderDanhSachDon();
-renderCharts();
+syncCustomersFromOrders();
+renderOrders();
