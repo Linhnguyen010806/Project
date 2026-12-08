@@ -476,6 +476,13 @@ document.addEventListener("DOMContentLoaded", function () {
         formThanhToan.addEventListener("submit", function (event) {
 
             event.preventDefault();
+            // Kiểm tra đăng nhập trước khi đặt hàng
+            const userDangNhap = layTaiKhoan();
+
+            if (!userDangNhap || !userDangNhap.email) {
+                alert("Hãy đăng nhập trước khi thanh toán bạn nhé!");
+                return;
+            }
 
             if (danhSachThanhToan.length === 0) {
                 alert("Giỏ hàng đang trống!");

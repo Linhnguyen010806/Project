@@ -54,7 +54,6 @@ if (loginForm) {
         delete session.password;
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
 
-        alert("Đăng nhập thành công!");
 
         if (inPopup) {
             // Đang trong popup: chuyển cả trang chủ (trang cha) sang trang tài khoản
@@ -134,7 +133,6 @@ if (registerForm) {
         });
         saveUsers(users);
 
-        alert("Đăng ký thành công!");
 
         goTo("dangnhap.html");
     });

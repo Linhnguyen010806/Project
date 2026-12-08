@@ -19,6 +19,21 @@ document.addEventListener("DOMContentLoaded", function () {
     if (nutThanhToan) {
         nutThanhToan.addEventListener("click", function(e) {
             e.preventDefault();
+            // Kiểm tra người dùng đã đăng nhập chưa
+            let user = null;
+
+            try {
+                user = JSON.parse(
+                    localStorage.getItem("hanami_currentUser")
+                );
+            } catch (error) {
+                user = null;
+            }
+
+            if (!user || !user.email) {
+                alert("Hãy đăng nhập trước khi thanh toán bạn nhé!");
+                return;
+            }
 
             let gioHang = [];
 
